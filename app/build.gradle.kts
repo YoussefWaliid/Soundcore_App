@@ -19,8 +19,8 @@ android {
     val ciVersionCode = project.findProperty("appVersionCode")?.toString()?.toIntOrNull()
     val ciVersionName = project.findProperty("appVersionName")?.toString()?.takeIf { it.isNotBlank() }
 
-    versionCode = ciVersionCode ?: 2
-    versionName = ciVersionName ?: "1.1.0"
+    versionCode = ciVersionCode ?: 3
+    versionName = ciVersionName ?: "1.2.0"
 
     buildConfigField("String", "DEFAULT_GITHUB_OWNER", "\"YoussefWaliid\"")
     buildConfigField("String", "DEFAULT_GITHUB_REPO", "\"Soundcore_App\"")

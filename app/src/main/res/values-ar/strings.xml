@@ -31,7 +31,8 @@
     <string name="battery_left">اليسرى</string>
     <string name="battery_case">العلبة</string>
     <string name="battery_right">اليمنى</string>
-    <string name="battery_na">غير متاح</string>
+    <string name="battery_na">--%</string>
+    <string name="battery_overall">البطارية</string>
     <string name="battery_source_fmt">المصدر: %1$s</string>
     <string name="battery_single_unit_fmt">بطارية الجهاز: %1$d%% (%2$s)</string>
     <string name="battery_not_reported">الجهاز لا يرسل نسبة البطارية</string>

@@ -31,7 +31,8 @@
     <string name="battery_left">Left</string>
     <string name="battery_case">Case</string>
     <string name="battery_right">Right</string>
-    <string name="battery_na">N/A</string>
+    <string name="battery_na">--%</string>
+    <string name="battery_overall">Battery</string>
     <string name="battery_source_fmt">Source: %1$s</string>
     <string name="battery_single_unit_fmt">Single-unit battery: %1$d%% (%2$s)</string>
     <string name="battery_not_reported">Battery level not reported by this device</string>

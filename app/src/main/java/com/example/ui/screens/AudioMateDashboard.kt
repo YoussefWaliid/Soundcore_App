@@ -4,11 +4,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -21,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,10 +29,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothConnected
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -41,6 +38,7 @@ import androidx.compose.material.icons.filled.SettingsBluetooth
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -62,8 +60,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
@@ -80,6 +76,10 @@ import com.example.data.ConnectionStatus
 import com.example.data.EqPreset
 import com.example.data.PairedAudioDevice
 import com.example.data.ShortcutAction
+import com.example.ui.components.ChargingCaseBatteryGraphic
+import com.example.ui.components.EarbudBatteryGraphic
+import com.example.ui.components.SingleHeadphoneBatteryGraphic
+import com.example.ui.components.batterySemanticColor
 import com.example.ui.theme.LocalAudioMateColors
 
 @Composable
@@ -282,56 +282,26 @@ private fun HeroDeviceCard(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        Surface(
+                            color = semanticColors.connected.copy(alpha = 0.16f),
+                            shape = RoundedCornerShape(50)
                         ) {
-                            Surface(
-                                color = semanticColors.connected.copy(alpha = 0.16f),
-                                shape = RoundedCornerShape(50)
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.BluetoothConnected,
-                                        contentDescription = stringResource(R.string.status_connected),
-                                        tint = semanticColors.connected,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.status_connected),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = semanticColors.connected
-                                    )
-                                }
-                            }
-
-                            if (!battery.hasUntetheredStats && battery.overallLevel != null) {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    shape = RoundedCornerShape(50)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.BatteryChargingFull,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                        Text(
-                                            text = "${battery.overallLevel}%",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
-                                    }
-                                }
+                                Icon(
+                                    imageVector = Icons.Filled.BluetoothConnected,
+                                    contentDescription = stringResource(R.string.status_connected),
+                                    tint = semanticColors.connected,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.status_connected),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = semanticColors.connected
+                                )
                             }
                         }
 
@@ -365,29 +335,88 @@ private fun HeroDeviceCard(
                     }
                 }
 
-                // 3-column battery pill row: Left | Case | Right
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    BatteryPill(
-                        label = stringResource(R.string.battery_left),
-                        level = battery.leftLevel,
-                        isCharging = battery.isLeftCharging,
-                        modifier = Modifier.weight(1f)
-                    )
-                    BatteryPill(
-                        label = stringResource(R.string.battery_case),
-                        level = battery.caseLevel,
-                        isCharging = battery.isCaseCharging,
-                        modifier = Modifier.weight(1f)
-                    )
-                    BatteryPill(
-                        label = stringResource(R.string.battery_right),
-                        level = battery.rightLevel,
-                        isCharging = battery.isRightCharging,
-                        modifier = Modifier.weight(1f)
-                    )
+                if (battery.hasUntetheredStats) {
+                    // TWS 3-column layout: Left Earbud | Elevated Charging Case | Right Earbud
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        HardwareBatterySlot(
+                            label = stringResource(R.string.battery_left),
+                            level = battery.leftLevel,
+                            isCharging = battery.isLeftCharging,
+                            isElevated = false,
+                            modifier = Modifier.weight(1f),
+                            graphic = {
+                                EarbudBatteryGraphic(
+                                    level = battery.leftLevel,
+                                    isCharging = battery.isLeftCharging,
+                                    isLeft = true,
+                                    modifier = Modifier.size(width = 48.dp, height = 66.dp)
+                                )
+                            }
+                        )
+                        HardwareBatterySlot(
+                            label = stringResource(R.string.battery_case),
+                            level = battery.caseLevel,
+                            isCharging = battery.isCaseCharging,
+                            isElevated = true,
+                            modifier = Modifier
+                                .weight(1.1f)
+                                .offset(y = (-6).dp),
+                            graphic = {
+                                ChargingCaseBatteryGraphic(
+                                    level = battery.caseLevel,
+                                    isCharging = battery.isCaseCharging,
+                                    modifier = Modifier.size(width = 64.dp, height = 78.dp)
+                                )
+                            }
+                        )
+                        HardwareBatterySlot(
+                            label = stringResource(R.string.battery_right),
+                            level = battery.rightLevel,
+                            isCharging = battery.isRightCharging,
+                            isElevated = false,
+                            modifier = Modifier.weight(1f),
+                            graphic = {
+                                EarbudBatteryGraphic(
+                                    level = battery.rightLevel,
+                                    isCharging = battery.isRightCharging,
+                                    isLeft = false,
+                                    modifier = Modifier.size(width = 48.dp, height = 66.dp)
+                                )
+                            }
+                        )
+                    }
+                } else {
+                    // Single-unit headphone or speaker centered vector graphic
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surface
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 18.dp, horizontal = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            SingleHeadphoneBatteryGraphic(
+                                level = battery.overallLevel,
+                                isCharging = false,
+                                modifier = Modifier.size(width = 88.dp, height = 74.dp)
+                            )
+                            BatteryMetricCaption(
+                                label = stringResource(R.string.battery_overall),
+                                level = battery.overallLevel,
+                                isCharging = false
+                            )
+                        }
+                    }
                 }
 
                 Row(
@@ -422,83 +451,72 @@ private fun HeroDeviceCard(
 }
 
 @Composable
-private fun BatteryPill(
+private fun HardwareBatterySlot(
     label: String,
     level: Int?,
     isCharging: Boolean,
-    modifier: Modifier = Modifier
+    isElevated: Boolean,
+    modifier: Modifier = Modifier,
+    graphic: @Composable () -> Unit
 ) {
-    val semanticColors = LocalAudioMateColors.current
-    val targetFraction = ((level ?: 0).coerceIn(0, 100)) / 100f
-    val animatedSweep by animateFloatAsState(
-        targetValue = if (level != null) targetFraction * 360f else 0f,
-        animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
-        label = "pill_sweep_$label"
-    )
-    val trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
-    val ringColor = when {
-        level == null -> trackColor
-        level <= 20 -> MaterialTheme.colorScheme.error
-        isCharging -> semanticColors.connected
-        else -> MaterialTheme.colorScheme.primary
-    }
-
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = if (isElevated) 3.dp else 0.dp
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = if (isElevated) 14.dp else 12.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                modifier = Modifier.size(52.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val stroke = 4.5.dp.toPx()
-                    drawArc(
-                        color = trackColor,
-                        startAngle = -90f,
-                        sweepAngle = 360f,
-                        useCenter = false,
-                        style = Stroke(width = stroke, cap = StrokeCap.Round)
-                    )
-                    if (animatedSweep > 0f) {
-                        drawArc(
-                            color = ringColor,
-                            startAngle = -90f,
-                            sweepAngle = animatedSweep,
-                            useCenter = false,
-                            style = Stroke(width = stroke, cap = StrokeCap.Round)
-                        )
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = level?.let { "$it%" } ?: stringResource(R.string.battery_na),
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (level != null) MaterialTheme.colorScheme.onSurface
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (isCharging) {
-                        Icon(
-                            imageVector = Icons.Filled.Bolt,
-                            contentDescription = null,
-                            tint = semanticColors.connected,
-                            modifier = Modifier.size(12.dp)
-                        )
-                    }
-                }
-            }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            graphic()
+            BatteryMetricCaption(
+                label = label,
+                level = level,
+                isCharging = isCharging
             )
         }
+    }
+}
+
+@Composable
+private fun BatteryMetricCaption(
+    label: String,
+    level: Int?,
+    isCharging: Boolean
+) {
+    val accent = batterySemanticColor(level, isCharging)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = level?.let { "$it%" } ?: stringResource(R.string.battery_na),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = if (level != null) MaterialTheme.colorScheme.onSurface
+                else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (isCharging) {
+                Icon(
+                    imageVector = Icons.Rounded.Bolt,
+                    contentDescription = "$label charging",
+                    tint = accent,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
