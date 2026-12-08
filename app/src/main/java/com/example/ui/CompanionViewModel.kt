@@ -11,9 +11,12 @@ import com.example.SoundcoreCompanionApp
 import com.example.audio.EqualizerEngineStatus
 import com.example.data.AppLanguage
 import com.example.data.AppThemeMode
+import com.example.data.BatteryDisplayMode
 import com.example.data.BluetoothDeviceState
 import com.example.data.CompanionSettings
+import com.example.data.EarbudChannel
 import com.example.data.EqPreset
+import com.example.data.GestureTrigger
 import com.example.data.LaunchableAppInfo
 import com.example.data.MediaEventLog
 import com.example.data.ShortcutAction
@@ -108,6 +111,17 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun toggleBatteryDisplayMode() {
+        val nextMode = if (settings.value.batteryDisplayMode == BatteryDisplayMode.TWS_THREE_SLOT) {
+            BatteryDisplayMode.SINGLE_UNIT
+        } else {
+            BatteryDisplayMode.TWS_THREE_SLOT
+        }
+        viewModelScope.launch {
+            prefsRepo.setBatteryDisplayMode(nextMode)
+        }
+    }
+
     fun toggleFindEarbuds() {
         findEarbudsController.toggle()
     }
@@ -161,9 +175,13 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
         app.stopService(intent)
     }
 
-    fun selectShortcutAction(action: ShortcutAction) {
+    fun setGestureAction(
+        channel: EarbudChannel,
+        trigger: GestureTrigger,
+        action: ShortcutAction
+    ) {
         viewModelScope.launch {
-            prefsRepo.setShortcutAction(action)
+            prefsRepo.setGestureAction(channel, trigger, action)
         }
     }
 
@@ -173,8 +191,15 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun testShortcutTrigger() {
-        shortcutExecutor.execute("TEST_TRIGGER", settings.value)
+    fun testGestureTrigger(channel: EarbudChannel, trigger: GestureTrigger) {
+        shortcutExecutor.executeGesture(
+            channel = channel,
+            trigger = trigger,
+            keyLabel = "TEST_TRIGGER",
+            settings = settings.value,
+            onToggleBassBoost = { app.toggleBassBoostSync(settings.value) },
+            logIfNone = true
+        )
     }
 
     fun clearMediaLogs() {

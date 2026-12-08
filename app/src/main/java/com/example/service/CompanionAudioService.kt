@@ -11,6 +11,7 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -18,6 +19,9 @@ import com.example.MainActivity
 import com.example.R
 import com.example.SoundcoreCompanionApp
 import com.example.data.CompanionSettings
+import com.example.data.EarbudChannel
+import com.example.data.GestureTrigger
+import com.example.shortcuts.MediaGestureDetector
 import com.example.util.Constants
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +37,7 @@ class CompanionAudioService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var mediaSession: MediaSession? = null
     private var latestSettings = CompanionSettings()
+    private lateinit var gestureDetector: MediaGestureDetector
 
     override fun onCreate() {
         super.onCreate()
@@ -40,6 +45,22 @@ class CompanionAudioService : Service() {
 
         val app = application as SoundcoreCompanionApp
         startForegroundCompat()
+
+        gestureDetector = MediaGestureDetector(
+            scope = serviceScope,
+            onGestureDetected = { channel, trigger, keyLabel ->
+                app.shortcutExecutor.executeGesture(
+                    channel = channel,
+                    trigger = trigger,
+                    keyLabel = keyLabel,
+                    settings = latestSettings,
+                    onToggleBassBoost = { app.toggleBassBoostSync(latestSettings) }
+                )
+            },
+            onSingleTapFallback = {
+                app.shortcutExecutor.dispatchSinglePlayPauseFallback()
+            }
+        )
 
         setupMediaSession(app)
 
@@ -125,7 +146,7 @@ class CompanionAudioService : Service() {
         )
 
         return NotificationCompat.Builder(this, Constants.NOTIFICATION_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_audiomate)
             .setContentTitle(getString(R.string.service_notification_title))
             .setContentText(getString(R.string.service_notification_text))
             .setContentIntent(openPendingIntent)
@@ -156,29 +177,36 @@ class CompanionAudioService : Service() {
                     @Suppress("DEPRECATION")
                     mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
                 }
-                if (keyEvent != null && keyEvent.action == KeyEvent.ACTION_DOWN) {
-                    val label = KeyEvent.keyCodeToString(keyEvent.keyCode)
-                        .removePrefix("KEYCODE_")
-                    app.shortcutExecutor.execute(label, latestSettings)
-                    return true
+                if (keyEvent != null) {
+                    val deltaMs = SystemClock.uptimeMillis() - app.shortcutExecutor.lastSyntheticMediaKeyTimeMs
+                    if (deltaMs in 0..250L) {
+                        return false
+                    }
+                    if (gestureDetector.onKeyEvent(keyEvent)) {
+                        return true
+                    }
                 }
                 return super.onMediaButtonEvent(mediaButtonIntent)
             }
 
-            override fun onPlay() {
-                app.shortcutExecutor.execute("MEDIA_PLAY", latestSettings)
-            }
-
-            override fun onPause() {
-                app.shortcutExecutor.execute("MEDIA_PAUSE", latestSettings)
-            }
-
             override fun onSkipToNext() {
-                app.shortcutExecutor.execute("MEDIA_NEXT", latestSettings)
+                app.shortcutExecutor.executeGesture(
+                    channel = EarbudChannel.ANY,
+                    trigger = GestureTrigger.DOUBLE_TAP,
+                    keyLabel = "MEDIA_NEXT",
+                    settings = latestSettings,
+                    onToggleBassBoost = { app.toggleBassBoostSync(latestSettings) }
+                )
             }
 
             override fun onSkipToPrevious() {
-                app.shortcutExecutor.execute("MEDIA_PREVIOUS", latestSettings)
+                app.shortcutExecutor.executeGesture(
+                    channel = EarbudChannel.ANY,
+                    trigger = GestureTrigger.TRIPLE_TAP,
+                    keyLabel = "MEDIA_PREVIOUS",
+                    settings = latestSettings,
+                    onToggleBassBoost = { app.toggleBassBoostSync(latestSettings) }
+                )
             }
         })
 

@@ -26,6 +26,9 @@
     <string name="status_preferred">Preferred</string>
     <string name="select_active_device">Select Active Device</string>
     <string name="switch_device_cd">Switch preferred Bluetooth device</string>
+    <string name="cd_toggle_battery_mode">Switch Headphone / Speaker Mode</string>
+    <string name="battery_mode_tws">TWS 3-Slot Mode</string>
+    <string name="battery_mode_single">Headphone / Speaker Mode</string>
 
     <!-- Battery Pills -->
     <string name="battery_left">Left</string>
@@ -33,6 +36,7 @@
     <string name="battery_right">Right</string>
     <string name="battery_na">--%</string>
     <string name="battery_overall">Battery</string>
+    <string name="battery_case_last_seen">Last seen</string>
     <string name="battery_source_fmt">Source: %1$s</string>
     <string name="battery_single_unit_fmt">Single-unit battery: %1$d%% (%2$s)</string>
     <string name="battery_not_reported">Battery level not reported by this device</string>
@@ -42,8 +46,8 @@
     <string name="stop_ringing">Stop Ringing</string>
     <string name="playing_chime">Playing chime…</string>
     <string name="tap_to_locate">Tap to locate</string>
-    <string name="media_shortcut">Media Shortcut</string>
-    <string name="tap_to_configure">Tap to configure</string>
+    <string name="media_shortcut">Touch &amp; Button Controls</string>
+    <string name="tap_to_configure">Tap to configure gestures</string>
 
     <!-- Equalizer -->
     <string name="equalizer_title">Equalizer</string>
@@ -56,21 +60,49 @@
     <string name="preset_treble">Treble</string>
     <string name="preset_custom">Custom</string>
 
-    <!-- Shortcut Sheet -->
-    <string name="shortcut_sheet_title">Media Button Shortcut</string>
-    <string name="shortcut_sheet_subtitle">Intercept earbud media clicks in background</string>
+    <!-- Shortcut Sheet (Touch & Button Controls) -->
+    <string name="shortcut_sheet_title">Touch &amp; Button Controls</string>
+    <string name="shortcut_sheet_subtitle">Map per-earbud gestures and press patterns</string>
+    <string name="channel_label">Target Earbud</string>
+    <string name="channel_any">Any / Both</string>
+    <string name="channel_left">Left Earbud</string>
+    <string name="channel_right">Right Earbud</string>
+    <string name="gesture_label">Gesture Trigger</string>
+    <string name="gesture_double_tap">Double Tap (2x)</string>
+    <string name="gesture_triple_tap">Triple Tap (3x)</string>
+    <string name="gesture_long_press">Long Press (Hold)</string>
+    <string name="short_double_tap">2x</string>
+    <string name="short_triple_tap">3x</string>
+    <string name="short_long_press">Hold</string>
+    <string name="action_list_label">Assigned Action</string>
+    <string name="action_none_title">None (Default Behavior)</string>
+    <string name="action_none_desc">Keep default earbud or media player behavior</string>
     <string name="shortcut_flashlight_title">Toggle Flashlight</string>
     <string name="shortcut_flashlight_desc">Turns the camera LED torch on or off</string>
-    <string name="shortcut_launch_app_title">Launch App</string>
+    <string name="shortcut_launch_app_title">Launch Selected App</string>
     <string name="shortcut_launch_app_desc">Opens your chosen companion or music app</string>
-    <string name="shortcut_log_only_title">Log Event Only</string>
-    <string name="shortcut_log_only_desc">Records media button presses for diagnostics</string>
+    <string name="action_play_pause_title">Play / Pause Media</string>
+    <string name="action_play_pause_desc">Toggles playback of the active media player</string>
+    <string name="action_next_track_title">Next Track</string>
+    <string name="action_next_track_desc">Skips forward to the next song or chapter</string>
+    <string name="action_prev_track_title">Previous Track</string>
+    <string name="action_prev_track_desc">Returns to the previous song or chapter</string>
+    <string name="action_volume_up_title">Volume Up</string>
+    <string name="action_volume_up_desc">Raises media stream volume one step</string>
+    <string name="action_volume_down_title">Volume Down</string>
+    <string name="action_volume_down_desc">Lowers media stream volume one step</string>
+    <string name="action_assistant_title">Trigger Google Assistant</string>
+    <string name="action_assistant_desc">Launches hands-free voice command assistant</string>
+    <string name="action_bass_boost_title">Toggle EQ Bass Boost</string>
+    <string name="action_bass_boost_desc">Turns system-wide equalizer Bass Boost on or off</string>
+    <string name="active_mappings_title">Active Mappings</string>
+    <string name="active_mappings_empty">No custom gestures configured yet</string>
     <string name="target_app_label">Target App</string>
     <string name="none_selected">None selected</string>
     <string name="choose_app">Choose App</string>
     <string name="select_target_app">Select Target App</string>
     <string name="search_apps">Search apps</string>
-    <string name="simulate_media_press">Simulate Media Button Press</string>
+    <string name="simulate_media_press">Test Selected Gesture</string>
     <string name="recent_events">Recent Events</string>
 
     <!-- About, Appearance, Language & OTA Updates -->

@@ -10,11 +10,40 @@ enum class EqPreset(val displayName: String, val bandsMb: List<Int>, val default
     CUSTOM("Custom", listOf(0, 0, 0, 0, 0), 350)
 }
 
-enum class ShortcutAction(val displayName: String, val description: String) {
-    TOGGLE_FLASHLIGHT("Toggle Flashlight", "Turns the camera LED torch on or off"),
-    LAUNCH_APP("Launch App", "Opens your chosen companion or music app"),
-    LOG_ONLY("Log Event Only", "Records media button presses for diagnostics")
+enum class BatteryDisplayMode {
+    TWS_THREE_SLOT,
+    SINGLE_UNIT
 }
+
+enum class EarbudChannel {
+    ANY,
+    LEFT,
+    RIGHT
+}
+
+enum class GestureTrigger {
+    DOUBLE_TAP,
+    TRIPLE_TAP,
+    LONG_PRESS
+}
+
+enum class ShortcutAction {
+    NONE,
+    TOGGLE_FLASHLIGHT,
+    LAUNCH_APP,
+    PLAY_PAUSE_MEDIA,
+    NEXT_TRACK,
+    PREVIOUS_TRACK,
+    VOLUME_UP,
+    VOLUME_DOWN,
+    TRIGGER_ASSISTANT,
+    TOGGLE_EQ_BASS_BOOST
+}
+
+data class GestureSlot(
+    val channel: EarbudChannel,
+    val trigger: GestureTrigger
+)
 
 enum class AppThemeMode {
     SYSTEM,
@@ -34,16 +63,43 @@ data class CompanionSettings(
     val bandLevelsMb: List<Int> = EqPreset.BASS_BOOST.bandsMb,
     val bassBoostStrength: Int = 550,
     val backgroundServiceEnabled: Boolean = false,
-    val shortcutAction: ShortcutAction = ShortcutAction.TOGGLE_FLASHLIGHT,
+    val gestureMappings: Map<GestureSlot, ShortcutAction> = mapOf(
+        GestureSlot(EarbudChannel.ANY, GestureTrigger.DOUBLE_TAP) to ShortcutAction.TOGGLE_FLASHLIGHT
+    ),
     val targetAppPackage: String = "",
     val targetAppLabel: String = "",
     val githubOwner: String = Constants.DEFAULT_GITHUB_OWNER,
     val githubRepo: String = Constants.DEFAULT_GITHUB_REPO,
     val preferredDeviceAddress: String = "",
+    val batteryDisplayMode: BatteryDisplayMode = BatteryDisplayMode.TWS_THREE_SLOT,
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val dynamicColorEnabled: Boolean = true
-)
+) {
+    fun actionFor(channel: EarbudChannel, trigger: GestureTrigger): ShortcutAction {
+        return gestureMappings[GestureSlot(channel, trigger)] ?: ShortcutAction.NONE
+    }
+
+    fun resolveAction(channel: EarbudChannel, trigger: GestureTrigger): ShortcutAction {
+        if (channel != EarbudChannel.ANY) {
+            val specific = gestureMappings[GestureSlot(channel, trigger)]
+            if (specific != null && specific != ShortcutAction.NONE) {
+                return specific
+            }
+        }
+        return gestureMappings[GestureSlot(EarbudChannel.ANY, trigger)] ?: ShortcutAction.NONE
+    }
+
+    fun activeMappings(): List<Pair<GestureSlot, ShortcutAction>> {
+        return gestureMappings.entries
+            .filter { it.value != ShortcutAction.NONE }
+            .sortedWith(
+                compareBy<Map.Entry<GestureSlot, ShortcutAction>> { it.key.channel.ordinal }
+                    .thenBy { it.key.trigger.ordinal }
+            )
+            .map { it.key to it.value }
+    }
+}
 
 enum class ConnectionStatus {
     DISCONNECTED,
@@ -59,6 +115,7 @@ data class BatteryTelemetry(
     val isLeftCharging: Boolean = false,
     val isRightCharging: Boolean = false,
     val isCaseCharging: Boolean = false,
+    val isCaseLastSeen: Boolean = false,
     val source: String = "Unavailable"
 ) {
     val hasUntetheredStats: Boolean

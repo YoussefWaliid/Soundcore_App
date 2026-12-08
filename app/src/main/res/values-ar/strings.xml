@@ -26,6 +26,9 @@
     <string name="status_preferred">المفضل</string>
     <string name="select_active_device">اختر الجهاز النشط</string>
     <string name="switch_device_cd">تبديل جهاز البلوتوث المفضل</string>
+    <string name="cd_toggle_battery_mode">تبديل وضع سماعة الرأس / المكبر</string>
+    <string name="battery_mode_tws">وضع السماعات الثلاثي</string>
+    <string name="battery_mode_single">وضع سماعة الرأس / المكبر</string>
 
     <!-- Battery Pills -->
     <string name="battery_left">اليسرى</string>
@@ -33,6 +36,7 @@
     <string name="battery_right">اليمنى</string>
     <string name="battery_na">--%</string>
     <string name="battery_overall">البطارية</string>
+    <string name="battery_case_last_seen">آخر ظهور</string>
     <string name="battery_source_fmt">المصدر: %1$s</string>
     <string name="battery_single_unit_fmt">بطارية الجهاز: %1$d%% (%2$s)</string>
     <string name="battery_not_reported">الجهاز لا يرسل نسبة البطارية</string>
@@ -42,8 +46,8 @@
     <string name="stop_ringing">إيقاف الرنين</string>
     <string name="playing_chime">جاري تشغيل النغمة…</string>
     <string name="tap_to_locate">اضغط لتحديد الموقع</string>
-    <string name="media_shortcut">اختصار الوسائط</string>
-    <string name="tap_to_configure">اضغط للضبط</string>
+    <string name="media_shortcut">التحكم باللمس والأزرار</string>
+    <string name="tap_to_configure">اضغط لتخصيص الإيماءات</string>
 
     <!-- Equalizer -->
     <string name="equalizer_title">معادل الصوت</string>
@@ -56,21 +60,49 @@
     <string name="preset_treble">تريبل</string>
     <string name="preset_custom">مخصص</string>
 
-    <!-- Shortcut Sheet -->
-    <string name="shortcut_sheet_title">اختصار زر الوسائط</string>
-    <string name="shortcut_sheet_subtitle">التقاط نقرات أزرار السماعة في الخلفية</string>
+    <!-- Shortcut Sheet (Touch & Button Controls) -->
+    <string name="shortcut_sheet_title">التحكم باللمس والأزرار</string>
+    <string name="shortcut_sheet_subtitle">تخصيص إيماءات كل سماعة وأنماط الضغط</string>
+    <string name="channel_label">السماعة المستهدفة</string>
+    <string name="channel_any">الكل / كلاهما</string>
+    <string name="channel_left">السماعة اليسرى</string>
+    <string name="channel_right">السماعة اليمنى</string>
+    <string name="gesture_label">نمط الإيماءة</string>
+    <string name="gesture_double_tap">نقرتان (2x)</string>
+    <string name="gesture_triple_tap">ثلاث نقرات (3x)</string>
+    <string name="gesture_long_press">ضغطة مطولة</string>
+    <string name="short_double_tap">2x</string>
+    <string name="short_triple_tap">3x</string>
+    <string name="short_long_press">مطول</string>
+    <string name="action_list_label">الإجراء المخصص</string>
+    <string name="action_none_title">بدون (السلوك الافتراضي)</string>
+    <string name="action_none_desc">الاحتفاظ بالسلوك الافتراضي للسماعة أو المشغل</string>
     <string name="shortcut_flashlight_title">تشغيل / إيقاف الكشاف</string>
     <string name="shortcut_flashlight_desc">تشغيل أو إطفاء فلاش الكاميرا الخلفي</string>
-    <string name="shortcut_launch_app_title">فتح تطبيق</string>
+    <string name="shortcut_launch_app_title">فتح التطبيق المحدد</string>
     <string name="shortcut_launch_app_desc">يفتح التطبيق المحدد أو تطبيق الموسيقى</string>
-    <string name="shortcut_log_only_title">تسجيل الحدث فقط</string>
-    <string name="shortcut_log_only_desc">تسجيل ضغطات أزرار الوسائط للفحص</string>
+    <string name="action_play_pause_title">تشغيل / إيقاف الوسائط</string>
+    <string name="action_play_pause_desc">تبديل تشغيل أو إيقاف تطبيق الوسائط النشط</string>
+    <string name="action_next_track_title">المقطع التالي</string>
+    <string name="action_next_track_desc">الانتقال إلى الأغنية أو المقطع التالي</string>
+    <string name="action_prev_track_title">المقطع السابق</string>
+    <string name="action_prev_track_desc">العودة إلى الأغنية أو المقطع السابق</string>
+    <string name="action_volume_up_title">رفع الصوت</string>
+    <string name="action_volume_up_desc">رفع مستوى صوت الوسائط درجة واحدة</string>
+    <string name="action_volume_down_title">خفض الصوت</string>
+    <string name="action_volume_down_desc">خفض مستوى صوت الوسائط درجة واحدة</string>
+    <string name="action_assistant_title">تشغيل مساعد Google</string>
+    <string name="action_assistant_desc">فتح المساعد الصوتي للأوامر بدون لمس</string>
+    <string name="action_bass_boost_title">تبديل تعزيز البيس</string>
+    <string name="action_bass_boost_desc">تشغيل أو إيقاف تعزيز البيس في معادل الصوت</string>
+    <string name="active_mappings_title">الاختصارات النشطة</string>
+    <string name="active_mappings_empty">لا توجد إيماءات مخصصة نشطة حالياً</string>
     <string name="target_app_label">التطبيق المستهدف</string>
     <string name="none_selected">لم يتم التحديد</string>
     <string name="choose_app">اختر تطبيقاً</string>
     <string name="select_target_app">اختر التطبيق المستهدف</string>
     <string name="search_apps">ابحث عن تطبيق</string>
-    <string name="simulate_media_press">محاكاة ضغط زر الوسائط</string>
+    <string name="simulate_media_press">تجربة الإيماءة المحددة</string>
     <string name="recent_events">الأحداث الأخيرة</string>
 
     <!-- About, Appearance, Language & OTA Updates -->

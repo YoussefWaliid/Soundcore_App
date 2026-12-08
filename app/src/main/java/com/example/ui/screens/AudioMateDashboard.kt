@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothConnected
+import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -70,10 +71,13 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.audio.EqualizerEngineStatus
+import com.example.data.BatteryDisplayMode
 import com.example.data.BluetoothDeviceState
 import com.example.data.CompanionSettings
 import com.example.data.ConnectionStatus
+import com.example.data.EarbudChannel
 import com.example.data.EqPreset
+import com.example.data.GestureTrigger
 import com.example.data.PairedAudioDevice
 import com.example.data.ShortcutAction
 import com.example.ui.components.ChargingCaseBatteryGraphic
@@ -92,6 +96,7 @@ fun AudioMateDashboard(
     onRequestPermissions: () -> Unit,
     onOpenBluetoothSettings: () -> Unit,
     onSelectPreferredDevice: (String) -> Unit,
+    onToggleBatteryDisplayMode: () -> Unit,
     onToggleFindEarbuds: () -> Unit,
     onToggleBackgroundService: (Boolean) -> Unit,
     onOpenShortcutSheet: () -> Unit,
@@ -117,8 +122,10 @@ fun AudioMateDashboard(
         item {
             HeroDeviceCard(
                 bluetoothState = bluetoothState,
+                displayMode = settings.batteryDisplayMode,
                 onOpenBluetoothSettings = onOpenBluetoothSettings,
-                onOpenDeviceSwitcher = { showDeviceSwitcher = true }
+                onOpenDeviceSwitcher = { showDeviceSwitcher = true },
+                onToggleDisplayMode = onToggleBatteryDisplayMode
             )
         }
 
@@ -127,7 +134,7 @@ fun AudioMateDashboard(
                 isFindEarbudsRinging = isFindEarbudsRinging,
                 isShortcutServiceEnabled = settings.backgroundServiceEnabled,
                 isServiceRunning = isServiceRunning,
-                shortcutAction = settings.shortcutAction,
+                settings = settings,
                 onToggleFindEarbuds = onToggleFindEarbuds,
                 onToggleBackgroundService = onToggleBackgroundService,
                 onOpenShortcutSheet = onOpenShortcutSheet
@@ -202,8 +209,10 @@ private fun PermissionCard(onGrantClick: () -> Unit) {
 @Composable
 private fun HeroDeviceCard(
     bluetoothState: BluetoothDeviceState,
+    displayMode: BatteryDisplayMode,
     onOpenBluetoothSettings: () -> Unit,
-    onOpenDeviceSwitcher: () -> Unit
+    onOpenDeviceSwitcher: () -> Unit,
+    onToggleDisplayMode: () -> Unit
 ) {
     val semanticColors = LocalAudioMateColors.current
     val isConnected = bluetoothState.status == ConnectionStatus.CONNECTED
@@ -321,22 +330,38 @@ private fun HeroDeviceCard(
                         )
                     }
 
-                    if (bluetoothState.pairedDevices.size > 1) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (bluetoothState.pairedDevices.size > 1) {
+                            IconButton(
+                                onClick = onOpenDeviceSwitcher,
+                                modifier = Modifier.testTag("switch_device_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Devices,
+                                    contentDescription = stringResource(R.string.switch_device_cd),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                         IconButton(
-                            onClick = onOpenDeviceSwitcher,
-                            modifier = Modifier.testTag("switch_device_button")
+                            onClick = onToggleDisplayMode,
+                            modifier = Modifier.testTag("battery_mode_toggle_button")
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.SwapHoriz,
-                                contentDescription = stringResource(R.string.switch_device_cd),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                contentDescription = stringResource(R.string.cd_toggle_battery_mode),
+                                tint = if (displayMode == BatteryDisplayMode.SINGLE_UNIT) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
                             )
                         }
                     }
                 }
 
-                if (battery.hasUntetheredStats) {
-                    // TWS 3-column layout: Left Earbud | Elevated Charging Case | Right Earbud
+                if (displayMode == BatteryDisplayMode.TWS_THREE_SLOT) {
+                    // Always show TWS 3-column layout: Left Earbud | Elevated Charging Case | Right Earbud
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -349,6 +374,7 @@ private fun HeroDeviceCard(
                             level = battery.leftLevel,
                             isCharging = battery.isLeftCharging,
                             isElevated = false,
+                            secondaryTag = null,
                             modifier = Modifier.weight(1f),
                             graphic = {
                                 EarbudBatteryGraphic(
@@ -364,6 +390,11 @@ private fun HeroDeviceCard(
                             level = battery.caseLevel,
                             isCharging = battery.isCaseCharging,
                             isElevated = true,
+                            secondaryTag = if (battery.caseLevel != null && battery.isCaseLastSeen) {
+                                stringResource(R.string.battery_case_last_seen)
+                            } else {
+                                null
+                            },
                             modifier = Modifier
                                 .weight(1.1f)
                                 .offset(y = (-6).dp),
@@ -380,6 +411,7 @@ private fun HeroDeviceCard(
                             level = battery.rightLevel,
                             isCharging = battery.isRightCharging,
                             isElevated = false,
+                            secondaryTag = null,
                             modifier = Modifier.weight(1f),
                             graphic = {
                                 EarbudBatteryGraphic(
@@ -392,7 +424,7 @@ private fun HeroDeviceCard(
                         )
                     }
                 } else {
-                    // Single-unit headphone or speaker centered vector graphic
+                    // Single-unit Headphone / Speaker mode (manually toggled via ⇄)
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.medium,
@@ -413,7 +445,8 @@ private fun HeroDeviceCard(
                             BatteryMetricCaption(
                                 label = stringResource(R.string.battery_overall),
                                 level = battery.overallLevel,
-                                isCharging = false
+                                isCharging = false,
+                                secondaryTag = stringResource(R.string.battery_mode_single)
                             )
                         }
                     }
@@ -456,6 +489,7 @@ private fun HardwareBatterySlot(
     level: Int?,
     isCharging: Boolean,
     isElevated: Boolean,
+    secondaryTag: String?,
     modifier: Modifier = Modifier,
     graphic: @Composable () -> Unit
 ) {
@@ -470,13 +504,14 @@ private fun HardwareBatterySlot(
                 .fillMaxWidth()
                 .padding(vertical = if (isElevated) 14.dp else 12.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             graphic()
             BatteryMetricCaption(
                 label = label,
                 level = level,
-                isCharging = isCharging
+                isCharging = isCharging,
+                secondaryTag = secondaryTag
             )
         }
     }
@@ -486,7 +521,8 @@ private fun HardwareBatterySlot(
 private fun BatteryMetricCaption(
     label: String,
     level: Int?,
-    isCharging: Boolean
+    isCharging: Boolean,
+    secondaryTag: String? = null
 ) {
     val accent = batterySemanticColor(level, isCharging)
     Column(
@@ -517,6 +553,15 @@ private fun BatteryMetricCaption(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (!secondaryTag.isNullOrBlank()) {
+            Text(
+                text = secondaryTag,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -525,7 +570,7 @@ private fun QuickActionsRow(
     isFindEarbudsRinging: Boolean,
     isShortcutServiceEnabled: Boolean,
     isServiceRunning: Boolean,
-    shortcutAction: ShortcutAction,
+    settings: CompanionSettings,
     onToggleFindEarbuds: () -> Unit,
     onToggleBackgroundService: (Boolean) -> Unit,
     onOpenShortcutSheet: () -> Unit
@@ -541,10 +586,26 @@ private fun QuickActionsRow(
         label = "pulse_scale"
     )
 
-    val actionLabel = when (shortcutAction) {
-        ShortcutAction.TOGGLE_FLASHLIGHT -> stringResource(R.string.shortcut_flashlight_title)
-        ShortcutAction.LAUNCH_APP -> stringResource(R.string.shortcut_launch_app_title)
-        ShortcutAction.LOG_ONLY -> stringResource(R.string.shortcut_log_only_title)
+    val activeMappings = settings.activeMappings()
+    val mappingSummary = if (activeMappings.isEmpty()) {
+        stringResource(R.string.tap_to_configure)
+    } else {
+        val parts = mutableListOf<String>()
+        for ((slot, action) in activeMappings.take(2)) {
+            val trigShort = when (slot.trigger) {
+                GestureTrigger.DOUBLE_TAP -> stringResource(R.string.short_double_tap)
+                GestureTrigger.TRIPLE_TAP -> stringResource(R.string.short_triple_tap)
+                GestureTrigger.LONG_PRESS -> stringResource(R.string.short_long_press)
+            }
+            val chPrefix = when (slot.channel) {
+                EarbudChannel.LEFT -> "L "
+                EarbudChannel.RIGHT -> "R "
+                EarbudChannel.ANY -> ""
+            }
+            parts.add("$chPrefix$trigShort: ${shortActionLabel(action)}")
+        }
+        val extra = if (activeMappings.size > 2) " (+${activeMappings.size - 2})" else ""
+        parts.joinToString(" · ") + extra
     }
 
     Row(
@@ -686,15 +747,35 @@ private fun QuickActionsRow(
                         )
                     }
                     Text(
-                        text = if (isServiceRunning) actionLabel else stringResource(R.string.tap_to_configure),
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = if (isServiceRunning || activeMappings.isNotEmpty()) {
+                            mappingSummary
+                        } else {
+                            stringResource(R.string.tap_to_configure)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun shortActionLabel(action: ShortcutAction): String {
+    return when (action) {
+        ShortcutAction.NONE -> stringResource(R.string.action_none_title)
+        ShortcutAction.TOGGLE_FLASHLIGHT -> stringResource(R.string.shortcut_flashlight_title)
+        ShortcutAction.LAUNCH_APP -> stringResource(R.string.shortcut_launch_app_title)
+        ShortcutAction.PLAY_PAUSE_MEDIA -> stringResource(R.string.action_play_pause_title)
+        ShortcutAction.NEXT_TRACK -> stringResource(R.string.action_next_track_title)
+        ShortcutAction.PREVIOUS_TRACK -> stringResource(R.string.action_prev_track_title)
+        ShortcutAction.VOLUME_UP -> stringResource(R.string.action_volume_up_title)
+        ShortcutAction.VOLUME_DOWN -> stringResource(R.string.action_volume_down_title)
+        ShortcutAction.TRIGGER_ASSISTANT -> stringResource(R.string.action_assistant_title)
+        ShortcutAction.TOGGLE_EQ_BASS_BOOST -> stringResource(R.string.action_bass_boost_title)
     }
 }
 

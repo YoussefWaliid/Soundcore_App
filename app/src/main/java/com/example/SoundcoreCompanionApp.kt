@@ -8,12 +8,19 @@ import com.example.audio.EqualizerEngine
 import com.example.audio.FindEarbudsController
 import com.example.bluetooth.BluetoothMonitor
 import com.example.data.CompanionPreferencesRepository
+import com.example.data.CompanionSettings
 import com.example.ota.ApkUpdaterManager
 import com.example.ota.OtaNotificationHelper
 import com.example.shortcuts.ShortcutExecutor
 import com.example.util.Constants
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class SoundcoreCompanionApp : Application() {
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     lateinit var preferencesRepository: CompanionPreferencesRepository
         private set
@@ -41,12 +48,36 @@ class SoundcoreCompanionApp : Application() {
         createNotificationChannels()
 
         preferencesRepository = CompanionPreferencesRepository(this)
-        bluetoothMonitor = BluetoothMonitor(this)
+        bluetoothMonitor = BluetoothMonitor(
+            context = this,
+            onCaseBatteryObserved = { deviceKey, level ->
+                appScope.launch {
+                    preferencesRepository.saveLastKnownCaseBattery(deviceKey, level)
+                }
+            }
+        )
         equalizerEngine = EqualizerEngine()
         findEarbudsController = FindEarbudsController(this)
         shortcutExecutor = ShortcutExecutor(this)
         apkUpdaterManager = ApkUpdaterManager(this)
         otaNotificationHelper = OtaNotificationHelper(this)
+
+        appScope.launch {
+            preferencesRepository.lastKnownCaseBatteryFlow.collect { cachedCases ->
+                bluetoothMonitor.updatePersistedCaseCache(cachedCases)
+            }
+        }
+    }
+
+    fun toggleBassBoostSync(currentSettings: CompanionSettings): String {
+        val nextStrength = if (currentSettings.bassBoostStrength > 0) 0 else 750
+        appScope.launch {
+            if (nextStrength > 0 && !currentSettings.eqEnabled) {
+                preferencesRepository.setEqEnabled(true)
+            }
+            preferencesRepository.setBassBoostStrength(nextStrength)
+        }
+        return if (nextStrength > 0) "Bass Boost ON (75%)" else "Bass Boost OFF (0%)"
     }
 
     private fun createNotificationChannels() {

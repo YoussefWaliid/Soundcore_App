@@ -362,6 +362,9 @@ private fun AudioMateRoot(
                         onSelectPreferredDevice = { address ->
                             viewModel.selectPreferredDevice(address)
                         },
+                        onToggleBatteryDisplayMode = {
+                            viewModel.toggleBatteryDisplayMode()
+                        },
                         onToggleFindEarbuds = { viewModel.toggleFindEarbuds() },
                         onToggleBackgroundService = { enabled ->
                             if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -436,9 +439,13 @@ private fun AudioMateRoot(
                 }
                 viewModel.toggleBackgroundService(enabled)
             },
-            onSelectAction = { viewModel.selectShortcutAction(it) },
+            onSetGestureAction = { channel, trigger, action ->
+                viewModel.setGestureAction(channel, trigger, action)
+            },
             onSelectTargetApp = { viewModel.selectTargetApp(it) },
-            onTestTrigger = { viewModel.testShortcutTrigger() },
+            onTestGesture = { channel, trigger ->
+                viewModel.testGestureTrigger(channel, trigger)
+            },
             onClearLogs = { viewModel.clearMediaLogs() }
         )
     }

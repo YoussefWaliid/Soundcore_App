@@ -23,11 +23,14 @@ class CompanionPreferencesRepository(private val context: Context) {
         val BASS_BOOST = intPreferencesKey("bass_boost_strength")
         val BG_SERVICE = booleanPreferencesKey("background_service_enabled")
         val SHORTCUT_ACTION = stringPreferencesKey("shortcut_action")
+        val GESTURE_MAPPINGS = stringPreferencesKey("gesture_mappings_v2")
         val TARGET_APP_PKG = stringPreferencesKey("target_app_pkg")
         val TARGET_APP_LABEL = stringPreferencesKey("target_app_label")
         val GITHUB_OWNER = stringPreferencesKey("github_owner")
         val GITHUB_REPO = stringPreferencesKey("github_repo")
         val PREFERRED_DEVICE_MAC = stringPreferencesKey("preferred_device_mac")
+        val BATTERY_DISPLAY_MODE = stringPreferencesKey("battery_display_mode")
+        val LAST_KNOWN_CASE_CACHE = stringPreferencesKey("last_known_case_cache")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color_enabled")
@@ -45,9 +48,24 @@ class CompanionPreferencesRepository(private val context: Context) {
             ?.takeIf { it.size == 5 }
             ?: preset.bandsMb
 
-        val actionName = prefs[Keys.SHORTCUT_ACTION] ?: ShortcutAction.TOGGLE_FLASHLIGHT.name
-        val action = runCatching { ShortcutAction.valueOf(actionName) }
-            .getOrDefault(ShortcutAction.TOGGLE_FLASHLIGHT)
+        val rawMappings = prefs[Keys.GESTURE_MAPPINGS]
+        val gestureMappings = if (rawMappings != null) {
+            decodeGestureMappings(rawMappings)
+        } else {
+            // Migrate legacy single shortcut_action into (ANY, DOUBLE_TAP)
+            val legacyName = prefs[Keys.SHORTCUT_ACTION]
+            val migrated = when (legacyName) {
+                "TOGGLE_FLASHLIGHT" -> ShortcutAction.TOGGLE_FLASHLIGHT
+                "LAUNCH_APP" -> ShortcutAction.LAUNCH_APP
+                "LOG_ONLY" -> ShortcutAction.NONE
+                else -> ShortcutAction.TOGGLE_FLASHLIGHT
+            }
+            if (migrated == ShortcutAction.NONE) {
+                emptyMap()
+            } else {
+                mapOf(GestureSlot(EarbudChannel.ANY, GestureTrigger.DOUBLE_TAP) to migrated)
+            }
+        }
 
         val storedOwner = prefs[Keys.GITHUB_OWNER]?.trim().orEmpty()
         val resolvedOwner = if (storedOwner.isBlank() || storedOwner in legacyPlaceholderOwners) {
@@ -63,6 +81,12 @@ class CompanionPreferencesRepository(private val context: Context) {
             storedRepo
         }
 
+        val displayMode = runCatching {
+            BatteryDisplayMode.valueOf(
+                prefs[Keys.BATTERY_DISPLAY_MODE] ?: BatteryDisplayMode.TWS_THREE_SLOT.name
+            )
+        }.getOrDefault(BatteryDisplayMode.TWS_THREE_SLOT)
+
         val themeMode = runCatching {
             AppThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: AppThemeMode.SYSTEM.name)
         }.getOrDefault(AppThemeMode.SYSTEM)
@@ -77,16 +101,21 @@ class CompanionPreferencesRepository(private val context: Context) {
             bandLevelsMb = parsedBands,
             bassBoostStrength = prefs[Keys.BASS_BOOST] ?: 550,
             backgroundServiceEnabled = prefs[Keys.BG_SERVICE] ?: false,
-            shortcutAction = action,
+            gestureMappings = gestureMappings,
             targetAppPackage = prefs[Keys.TARGET_APP_PKG] ?: "",
             targetAppLabel = prefs[Keys.TARGET_APP_LABEL] ?: "",
             githubOwner = resolvedOwner,
             githubRepo = resolvedRepo,
             preferredDeviceAddress = prefs[Keys.PREFERRED_DEVICE_MAC] ?: "",
+            batteryDisplayMode = displayMode,
             themeMode = themeMode,
             appLanguage = appLanguage,
             dynamicColorEnabled = prefs[Keys.DYNAMIC_COLOR] ?: true
         )
+    }
+
+    val lastKnownCaseBatteryFlow: Flow<Map<String, Int>> = context.dataStore.data.map { prefs ->
+        decodeCaseCache(prefs[Keys.LAST_KNOWN_CASE_CACHE].orEmpty())
     }
 
     suspend fun setEqEnabled(enabled: Boolean) {
@@ -120,8 +149,24 @@ class CompanionPreferencesRepository(private val context: Context) {
         context.dataStore.edit { it[Keys.BG_SERVICE] = enabled }
     }
 
-    suspend fun setShortcutAction(action: ShortcutAction) {
-        context.dataStore.edit { it[Keys.SHORTCUT_ACTION] = action.name }
+    suspend fun setGestureAction(
+        channel: EarbudChannel,
+        trigger: GestureTrigger,
+        action: ShortcutAction
+    ) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.GESTURE_MAPPINGS]?.let { decodeGestureMappings(it) }?.toMutableMap()
+                ?: mutableMapOf(
+                    GestureSlot(EarbudChannel.ANY, GestureTrigger.DOUBLE_TAP) to ShortcutAction.TOGGLE_FLASHLIGHT
+                )
+            val slot = GestureSlot(channel, trigger)
+            if (action == ShortcutAction.NONE) {
+                current.remove(slot)
+            } else {
+                current[slot] = action
+            }
+            prefs[Keys.GESTURE_MAPPINGS] = encodeGestureMappings(current)
+        }
     }
 
     suspend fun setTargetApp(packageName: String, label: String) {
@@ -144,6 +189,21 @@ class CompanionPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun setBatteryDisplayMode(mode: BatteryDisplayMode) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.BATTERY_DISPLAY_MODE] = mode.name
+        }
+    }
+
+    suspend fun saveLastKnownCaseBattery(deviceKey: String, level: Int) {
+        if (deviceKey.isBlank() || level !in 0..100) return
+        context.dataStore.edit { prefs ->
+            val map = decodeCaseCache(prefs[Keys.LAST_KNOWN_CASE_CACHE].orEmpty()).toMutableMap()
+            map[deviceKey] = level
+            prefs[Keys.LAST_KNOWN_CASE_CACHE] = map.entries.joinToString(";") { "${it.key}=${it.value}" }
+        }
+    }
+
     suspend fun setThemeMode(mode: AppThemeMode) {
         context.dataStore.edit { prefs ->
             prefs[Keys.THEME_MODE] = mode.name
@@ -160,5 +220,47 @@ class CompanionPreferencesRepository(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs[Keys.DYNAMIC_COLOR] = enabled
         }
+    }
+
+    private fun encodeGestureMappings(map: Map<GestureSlot, ShortcutAction>): String {
+        return map.entries.joinToString(";") { (slot, action) ->
+            "${slot.channel.name}:${slot.trigger.name}=${action.name}"
+        }
+    }
+
+    private fun decodeGestureMappings(raw: String): Map<GestureSlot, ShortcutAction> {
+        if (raw.isBlank()) return emptyMap()
+        val result = mutableMapOf<GestureSlot, ShortcutAction>()
+        raw.split(";").forEach { entry ->
+            val parts = entry.split("=")
+            if (parts.size == 2) {
+                val slotParts = parts[0].split(":")
+                if (slotParts.size == 2) {
+                    val channel = runCatching { EarbudChannel.valueOf(slotParts[0].trim()) }.getOrNull()
+                    val trigger = runCatching { GestureTrigger.valueOf(slotParts[1].trim()) }.getOrNull()
+                    val action = runCatching { ShortcutAction.valueOf(parts[1].trim()) }.getOrNull()
+                    if (channel != null && trigger != null && action != null && action != ShortcutAction.NONE) {
+                        result[GestureSlot(channel, trigger)] = action
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    private fun decodeCaseCache(raw: String): Map<String, Int> {
+        if (raw.isBlank()) return emptyMap()
+        val map = mutableMapOf<String, Int>()
+        raw.split(";").forEach { entry ->
+            val parts = entry.split("=")
+            if (parts.size == 2) {
+                val key = parts[0].trim()
+                val value = parts[1].trim().toIntOrNull()
+                if (key.isNotBlank() && value != null && value in 0..100) {
+                    map[key] = value
+                }
+            }
+        }
+        return map
     }
 }

@@ -8,11 +8,11 @@ A clean, Material You Android companion app for Bluetooth earbuds, headphones, a
 
 ## Features
 
-- **Visual Battery Monitor:** Custom Left Earbud, elevated Charging Case, Right Earbud, and single-headphone vector graphics with animated vertical level fills, semantic battery colors, charging indicators, and A2DP codec info.
+- **3-Slot TWS Battery Monitor & BLE Scanner:** Always shows custom Left Earbud, elevated Charging Case, and Right Earbud vector graphics side-by-side (with a manual Headphone/Speaker mode toggle `⇄`). Combines Android Metadata, dual-bud HFP telemetry, low-power `BluetoothLeScanner` (Soundcore/Anker & Fast Pair payloads) for Case battery, and persisted `Last seen` Case retention.
+- **Touch & Button Controls Mapper:** Assign distinct actions per earbud channel (`Left`, `Right`, `Any`) and press pattern (`Double Tap`, `Triple Tap`, `Long Press`) — including Flashlight, App Launch, Media Controls, Volume, Google Assistant, and EQ Bass Boost toggle.
 - **System-Wide Equalizer:** Global 5-band Equalizer and Bass Boost (`sessionId = 0`) with `Flat`, `Bass`, `Vocal`, `Treble`, and `Custom` presets.
 - **Find Earbuds:** Emits a high-frequency locator chime through the active Bluetooth media stream while safely backing up and restoring volume.
-- **Media Button Shortcuts:** Optional background service using `MediaSession` to trigger Flashlight toggle, App Launch, or diagnostic event logging.
-- **Fullscreen Settings & Material You:** Dedicated Settings screen with System/Light/Dark themes, Material You Dynamic Color toggle, English and Arabic (RTL) per-app language support, and About links.
+- **Fullscreen Settings & Material You:** Dedicated Settings page with System/Light/Dark themes, Material You Dynamic Color toggle, English and Arabic (RTL) per-app language support, and About links.
 - **Smart In-App OTA Updates:** Silently checks [GitHub Releases](https://github.com/YoussefWaliid/Soundcore_App/releases) on launch, alerts with an update dialog and notification, caches verified APKs (`AudioMate-update.apk`) across install-permission redirects, and updates seamlessly in place.
 
 ## Download & CI/CD
