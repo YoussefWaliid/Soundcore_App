@@ -1,0 +1,6 @@
+{
+  "name": "Soundcore P2i Companion",
+  "description": "Smart companion app for Anker Soundcore Life P2i Bluetooth earbuds featuring real-time battery monitoring, system-wide 5-band equalizer & bass boost, Find My Earbuds locator, customizable media button shortcuts, and GitHub Releases OTA updates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
