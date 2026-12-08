@@ -59,23 +59,34 @@ jobs:
       - name: Determine Release Version Tag
         id: version
         run: |
+          BASE_VER=$(grep -oE 'versionName = .*' app/build.gradle.kts | head -n1 | sed -E 's/.*"([0-9]+\.[0-9]+\.[0-9]+)".*/\1/' || echo "1.1.0")
+          BASE_VER=${BASE_VER:-1.1.0}
           if [[ "${{ github.ref_type }}" == "tag" ]]; then
             TAG="${{ github.ref_name }}"
           else
-            LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v1.0.0")
-            CLEAN_VER="${LATEST_TAG#v}"
-            IFS='.' read -r MAJOR MINOR PATCH <<< "$CLEAN_VER"
-            MAJOR=${MAJOR:-1}
-            MINOR=${MINOR:-0}
-            PATCH=${PATCH:-0}
-            NEXT_PATCH=$((PATCH + 1))
-            TAG="v${MAJOR}.${MINOR}.${NEXT_PATCH}"
+            LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+            if [ -z "$LATEST_TAG" ]; then
+              TAG="v${BASE_VER}"
+            else
+              CLEAN_LATEST="${LATEST_TAG#v}"
+              HIGHEST=$(printf "%s\n%s\n" "$BASE_VER" "$CLEAN_LATEST" | sort -V | tail -n1)
+              if [ "$HIGHEST" = "$BASE_VER" ] && [ "$BASE_VER" != "$CLEAN_LATEST" ]; then
+                TAG="v${BASE_VER}"
+              else
+                IFS='.' read -r MAJOR MINOR PATCH <<< "$CLEAN_LATEST"
+                MAJOR=${MAJOR:-1}
+                MINOR=${MINOR:-1}
+                PATCH=${PATCH:-0}
+                NEXT_PATCH=$((PATCH + 1))
+                TAG="v${MAJOR}.${MINOR}.${NEXT_PATCH}"
+              fi
+            fi
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version_name=${TAG#v}" >> "$GITHUB_OUTPUT"
 
       - name: Build Signed Release APK
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon -PappVersionName="${{ steps.version.outputs.version_name }}" -PappVersionCode="${{ github.run_number }}"
 
       - name: Rename Release APK Artifact
         run: |

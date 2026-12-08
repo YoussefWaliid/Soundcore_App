@@ -16,11 +16,14 @@ android {
     applicationId = "com.aistudio.soundcorep2i.kxmpzq"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
-    versionName = "1.1.0"
+    val ciVersionCode = project.findProperty("appVersionCode")?.toString()?.toIntOrNull()
+    val ciVersionName = project.findProperty("appVersionName")?.toString()?.takeIf { it.isNotBlank() }
 
-    buildConfigField("String", "DEFAULT_GITHUB_OWNER", "\"your-github-username\"")
-    buildConfigField("String", "DEFAULT_GITHUB_REPO", "\"audiomate\"")
+    versionCode = ciVersionCode ?: 2
+    versionName = ciVersionName ?: "1.1.0"
+
+    buildConfigField("String", "DEFAULT_GITHUB_OWNER", "\"YoussefWaliid\"")
+    buildConfigField("String", "DEFAULT_GITHUB_REPO", "\"Soundcore_App\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

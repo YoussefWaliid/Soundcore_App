@@ -28,7 +28,12 @@ class CompanionPreferencesRepository(private val context: Context) {
         val GITHUB_OWNER = stringPreferencesKey("github_owner")
         val GITHUB_REPO = stringPreferencesKey("github_repo")
         val PREFERRED_DEVICE_MAC = stringPreferencesKey("preferred_device_mac")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
     }
+
+    private val legacyPlaceholderOwners = setOf("your-github-username")
+    private val legacyPlaceholderRepos = setOf("soundcore-p2i-companion", "audiomate")
 
     val settingsFlow: Flow<CompanionSettings> = context.dataStore.data.map { prefs ->
         val presetName = prefs[Keys.EQ_PRESET] ?: EqPreset.BASS_BOOST.name
@@ -43,6 +48,28 @@ class CompanionPreferencesRepository(private val context: Context) {
         val action = runCatching { ShortcutAction.valueOf(actionName) }
             .getOrDefault(ShortcutAction.TOGGLE_FLASHLIGHT)
 
+        val storedOwner = prefs[Keys.GITHUB_OWNER]?.trim().orEmpty()
+        val resolvedOwner = if (storedOwner.isBlank() || storedOwner in legacyPlaceholderOwners) {
+            Constants.DEFAULT_GITHUB_OWNER
+        } else {
+            storedOwner
+        }
+
+        val storedRepo = prefs[Keys.GITHUB_REPO]?.trim().orEmpty()
+        val resolvedRepo = if (storedRepo.isBlank() || storedRepo in legacyPlaceholderRepos) {
+            Constants.DEFAULT_GITHUB_REPO
+        } else {
+            storedRepo
+        }
+
+        val themeMode = runCatching {
+            AppThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: AppThemeMode.SYSTEM.name)
+        }.getOrDefault(AppThemeMode.SYSTEM)
+
+        val appLanguage = runCatching {
+            AppLanguage.valueOf(prefs[Keys.APP_LANGUAGE] ?: AppLanguage.SYSTEM.name)
+        }.getOrDefault(AppLanguage.SYSTEM)
+
         CompanionSettings(
             eqEnabled = prefs[Keys.EQ_ENABLED] ?: true,
             eqPreset = preset,
@@ -51,12 +78,12 @@ class CompanionPreferencesRepository(private val context: Context) {
             backgroundServiceEnabled = prefs[Keys.BG_SERVICE] ?: false,
             shortcutAction = action,
             targetAppPackage = prefs[Keys.TARGET_APP_PKG] ?: "",
-            targetAppLabel = prefs[Keys.TARGET_APP_LABEL] ?: "None selected",
-            githubOwner = prefs[Keys.GITHUB_OWNER]?.ifBlank { Constants.DEFAULT_GITHUB_OWNER }
-                ?: Constants.DEFAULT_GITHUB_OWNER,
-            githubRepo = prefs[Keys.GITHUB_REPO]?.ifBlank { Constants.DEFAULT_GITHUB_REPO }
-                ?: Constants.DEFAULT_GITHUB_REPO,
-            preferredDeviceAddress = prefs[Keys.PREFERRED_DEVICE_MAC] ?: ""
+            targetAppLabel = prefs[Keys.TARGET_APP_LABEL] ?: "",
+            githubOwner = resolvedOwner,
+            githubRepo = resolvedRepo,
+            preferredDeviceAddress = prefs[Keys.PREFERRED_DEVICE_MAC] ?: "",
+            themeMode = themeMode,
+            appLanguage = appLanguage
         )
     }
 
@@ -112,6 +139,18 @@ class CompanionPreferencesRepository(private val context: Context) {
     suspend fun setPreferredDeviceAddress(address: String) {
         context.dataStore.edit { prefs ->
             prefs[Keys.PREFERRED_DEVICE_MAC] = address
+        }
+    }
+
+    suspend fun setThemeMode(mode: AppThemeMode) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.THEME_MODE] = mode.name
+        }
+    }
+
+    suspend fun setAppLanguage(language: AppLanguage) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.APP_LANGUAGE] = language.name
         }
     }
 }

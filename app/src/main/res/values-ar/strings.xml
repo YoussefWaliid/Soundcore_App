@@ -1,0 +1,103 @@
+<resources>
+    <string name="app_name">AudioMate</string>
+    <string name="notification_channel_name">خدمة AudioMate المساعدة</string>
+    <string name="notification_channel_desc">تبقي معادل الصوت ذو 5 نطاقات واختصارات أزرار الوسائط نشطة في الخلفية.</string>
+    <string name="service_notification_title">AudioMate نشط</string>
+    <string name="service_notification_text">معادل الصوت العام واختصارات الوسائط جاهزة</string>
+    <string name="service_action_stop">إيقاف الخدمة</string>
+
+    <!-- Top bar & general -->
+    <string name="cd_about_updates">حول التطبيق والتحديثات</string>
+    <string name="cd_toggle_theme">تبديل المظهر الفاتح أو الداكن</string>
+    <string name="action_allow">سماح</string>
+    <string name="action_close">إغلاق</string>
+
+    <!-- Permission banner -->
+    <string name="perm_bt_title">مطلوب إذن البلوتوث</string>
+    <string name="perm_bt_desc">اسمح بالوصول إلى البلوتوث لقراءة اسم الجهاز ونسبة بطارية السماعة اليسرى واليمنى والعلبة.</string>
+
+    <!-- Hero Device Card -->
+    <string name="no_device_connected">لا يوجد جهاز صوت متصل</string>
+    <string name="bluetooth_is_off">البلوتوث متوقف</string>
+    <string name="no_device_desc">قم بتوصيل أي سماعة أذن أو سماعة رأس أو مكبر صوت بلوتوث لعرض البطارية ومعلومات الصوت.</string>
+    <string name="open_bluetooth_settings">فتح إعدادات البلوتوث</string>
+    <string name="bt_settings_short">إعدادات البلوتوث</string>
+    <string name="status_connected">متصل</string>
+    <string name="status_preferred">المفضل</string>
+    <string name="select_active_device">اختر الجهاز النشط</string>
+    <string name="switch_device_cd">تبديل جهاز البلوتوث المفضل</string>
+
+    <!-- Battery Pills -->
+    <string name="battery_left">اليسرى</string>
+    <string name="battery_case">العلبة</string>
+    <string name="battery_right">اليمنى</string>
+    <string name="battery_na">غير متاح</string>
+    <string name="battery_source_fmt">المصدر: %1$s</string>
+    <string name="battery_single_unit_fmt">بطارية الجهاز: %1$d%% (%2$s)</string>
+    <string name="battery_not_reported">الجهاز لا يرسل نسبة البطارية</string>
+
+    <!-- Quick Actions -->
+    <string name="find_earbuds">العثور على السماعة</string>
+    <string name="stop_ringing">إيقاف الرنين</string>
+    <string name="playing_chime">جاري تشغيل النغمة…</string>
+    <string name="tap_to_locate">اضغط لتحديد الموقع</string>
+    <string name="media_shortcut">اختصار الوسائط</string>
+    <string name="tap_to_configure">اضغط للضبط</string>
+
+    <!-- Equalizer -->
+    <string name="equalizer_title">معادل الصوت</string>
+    <string name="eq_active_fmt">%1$s · على مستوى النظام</string>
+    <string name="eq_bypassed">متوقف</string>
+    <string name="bass_boost">تعزيز البيس</string>
+    <string name="preset_flat">متوازن</string>
+    <string name="preset_bass">بيس</string>
+    <string name="preset_vocal">صوتي</string>
+    <string name="preset_treble">تريبل</string>
+    <string name="preset_custom">مخصص</string>
+
+    <!-- Shortcut Sheet -->
+    <string name="shortcut_sheet_title">اختصار زر الوسائط</string>
+    <string name="shortcut_sheet_subtitle">التقاط نقرات أزرار السماعة في الخلفية</string>
+    <string name="shortcut_flashlight_title">تشغيل / إيقاف الكشاف</string>
+    <string name="shortcut_flashlight_desc">تشغيل أو إطفاء فلاش الكاميرا الخلفي</string>
+    <string name="shortcut_launch_app_title">فتح تطبيق</string>
+    <string name="shortcut_launch_app_desc">يفتح التطبيق المحدد أو تطبيق الموسيقى</string>
+    <string name="shortcut_log_only_title">تسجيل الحدث فقط</string>
+    <string name="shortcut_log_only_desc">تسجيل ضغطات أزرار الوسائط للفحص</string>
+    <string name="target_app_label">التطبيق المستهدف</string>
+    <string name="none_selected">لم يتم التحديد</string>
+    <string name="choose_app">اختر تطبيقاً</string>
+    <string name="select_target_app">اختر التطبيق المستهدف</string>
+    <string name="search_apps">ابحث عن تطبيق</string>
+    <string name="simulate_media_press">محاكاة ضغط زر الوسائط</string>
+    <string name="recent_events">الأحداث الأخيرة</string>
+
+    <!-- About, Appearance, Language & OTA Updates -->
+    <string name="app_subtitle_fmt">الإصدار %1$s (بناء %2$d) · رفيق الصوت للبلوتوث</string>
+    <string name="appearance_language">المظهر واللغة</string>
+    <string name="theme_label">المظهر</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="language_label">اللغة</string>
+    <string name="lang_system">النظام</string>
+    <string name="lang_english">English</string>
+    <string name="lang_arabic">العربية</string>
+
+    <string name="github_ota_title">تحديثات GitHub التلقائية</string>
+    <string name="github_owner_label">المالك</string>
+    <string name="github_repo_label">المستودع</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_check_now">فحص</string>
+    <string name="ota_idle">يتم الفحص تلقائياً عند فتح التطبيق. اضغط فحص للتحديث الآن.</string>
+    <string name="ota_checking">جاري التحقق من إصدارات GitHub…</string>
+    <string name="ota_up_to_date">لديك أحدث إصدار</string>
+    <string name="ota_installed_fmt">المثبت v%1$s</string>
+    <string name="ota_latest_suffix_fmt"> · الأحدث %1$s</string>
+    <string name="ota_update_available_fmt">يتوفر تحديث: %1$s</string>
+    <string name="ota_download_install">تنزيل وتثبيت التحديث</string>
+    <string name="ota_no_apk">لا يوجد ملف APK مرفق</string>
+    <string name="ota_downloading_fmt">جاري التنزيل %1$s (%2$d%%)</string>
+    <string name="ota_ready_to_install_fmt">جاهز للتثبيت %1$s</string>
+    <string name="ota_install_now">تثبيت APK الآن</string>
+</resources>

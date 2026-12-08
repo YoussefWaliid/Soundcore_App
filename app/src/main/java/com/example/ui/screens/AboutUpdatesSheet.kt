@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -39,8 +41,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
+import com.example.R
+import com.example.data.AppLanguage
+import com.example.data.AppThemeMode
 import com.example.data.CompanionSettings
 import com.example.ota.OtaUpdateState
 import com.example.ota.ReleaseInfo
@@ -53,8 +59,10 @@ fun AboutUpdatesSheet(
     settings: CompanionSettings,
     otaState: OtaUpdateState,
     onDismiss: () -> Unit,
+    onSelectThemeMode: (AppThemeMode) -> Unit,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onSaveRepository: (String, String) -> Unit,
-    onCheckForUpdates: () -> Unit,
+    onCheckForUpdates: (String, String) -> Unit,
     onDownloadAndInstall: (ReleaseInfo) -> Unit,
     onInstallDownloadedApk: (File) -> Unit
 ) {
@@ -77,12 +85,16 @@ fun AboutUpdatesSheet(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "AudioMate",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Version ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) · Multi-Device Bluetooth Companion",
+                    text = stringResource(
+                        R.string.app_subtitle_fmt,
+                        BuildConfig.VERSION_NAME,
+                        BuildConfig.VERSION_CODE
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -91,7 +103,71 @@ fun AboutUpdatesSheet(
             HorizontalDivider()
 
             Text(
-                text = "GitHub Releases OTA",
+                text = stringResource(R.string.appearance_language),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = stringResource(R.string.theme_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AppThemeMode.entries.forEach { mode ->
+                        val label = when (mode) {
+                            AppThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+                            AppThemeMode.LIGHT -> stringResource(R.string.theme_light)
+                            AppThemeMode.DARK -> stringResource(R.string.theme_dark)
+                        }
+                        FilterChip(
+                            selected = settings.themeMode == mode,
+                            onClick = { onSelectThemeMode(mode) },
+                            label = { Text(label, maxLines = 1) },
+                            modifier = Modifier.testTag("theme_${mode.name.lowercase()}")
+                        )
+                    }
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = stringResource(R.string.language_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AppLanguage.entries.forEach { lang ->
+                        val label = when (lang) {
+                            AppLanguage.SYSTEM -> stringResource(R.string.lang_system)
+                            AppLanguage.ENGLISH -> stringResource(R.string.lang_english)
+                            AppLanguage.ARABIC -> stringResource(R.string.lang_arabic)
+                        }
+                        FilterChip(
+                            selected = settings.appLanguage == lang,
+                            onClick = { onSelectLanguage(lang) },
+                            label = { Text(label, maxLines = 1) },
+                            modifier = Modifier.testTag("lang_${lang.name.lowercase()}")
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider()
+
+            Text(
+                text = stringResource(R.string.github_ota_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -103,7 +179,7 @@ fun AboutUpdatesSheet(
                 OutlinedTextField(
                     value = ownerInput,
                     onValueChange = { ownerInput = it },
-                    label = { Text("Owner") },
+                    label = { Text(stringResource(R.string.github_owner_label)) },
                     singleLine = true,
                     modifier = Modifier
                         .weight(1f)
@@ -112,7 +188,7 @@ fun AboutUpdatesSheet(
                 OutlinedTextField(
                     value = repoInput,
                     onValueChange = { repoInput = it },
-                    label = { Text("Repository") },
+                    label = { Text(stringResource(R.string.github_repo_label)) },
                     singleLine = true,
                     modifier = Modifier
                         .weight(1f)
@@ -136,10 +212,10 @@ fun AboutUpdatesSheet(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Save & Check")
+                    Text(stringResource(R.string.action_save), maxLines = 1)
                 }
                 Button(
-                    onClick = onCheckForUpdates,
+                    onClick = { onCheckForUpdates(ownerInput, repoInput) },
                     enabled = otaState !is OtaUpdateState.Checking && otaState !is OtaUpdateState.Downloading,
                     modifier = Modifier
                         .weight(1f)
@@ -151,7 +227,7 @@ fun AboutUpdatesSheet(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Check Now")
+                    Text(stringResource(R.string.action_check_now), maxLines = 1)
                 }
             }
 
@@ -186,7 +262,7 @@ private fun OtaStatusSurface(
             when (otaState) {
                 is OtaUpdateState.Idle -> {
                     Text(
-                        text = "Tap Check Now to check GitHub Releases for a newer APK.",
+                        text = stringResource(R.string.ota_idle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -199,7 +275,7 @@ private fun OtaStatusSurface(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                         Text(
-                            text = "Checking GitHub Releases...",
+                            text = stringResource(R.string.ota_checking),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -213,18 +289,21 @@ private fun OtaStatusSurface(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.CheckCircle,
-                            contentDescription = "Up to date",
+                            contentDescription = stringResource(R.string.ota_up_to_date),
                             tint = semanticColors.connected
                         )
                         Column {
                             Text(
-                                text = "You are up to date",
+                                text = stringResource(R.string.ota_up_to_date),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = semanticColors.connected
                             )
+                            val installedText = stringResource(R.string.ota_installed_fmt, otaState.currentVersion)
+                            val latestText = otaState.latestTag?.let {
+                                stringResource(R.string.ota_latest_suffix_fmt, it)
+                            }.orEmpty()
                             Text(
-                                text = "Installed v${otaState.currentVersion}" +
-                                    (otaState.latestTag?.let { " · Latest $it" } ?: ""),
+                                text = installedText + latestText,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -240,19 +319,19 @@ private fun OtaStatusSurface(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.NewReleases,
-                            contentDescription = "Update available",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Column {
                             Text(
-                                text = "Update Available: ${release.tagName}",
+                                text = stringResource(R.string.ota_update_available_fmt, release.tagName),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             val sizeLabel = if (release.apkSizeBytes > 0) {
                                 String.format("%.1f MB", release.apkSizeBytes / (1024f * 1024f))
                             } else {
-                                "APK asset"
+                                "APK"
                             }
                             Text(
                                 text = "${release.title} · $sizeLabel",
@@ -282,15 +361,23 @@ private fun OtaStatusSurface(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            if (release.apkDownloadUrl != null) "Download & Install Update"
-                            else "No .apk Asset Attached"
+                            if (release.apkDownloadUrl != null) {
+                                stringResource(R.string.ota_download_install)
+                            } else {
+                                stringResource(R.string.ota_no_apk)
+                            },
+                            maxLines = 1
                         )
                     }
                 }
 
                 is OtaUpdateState.Downloading -> {
                     Text(
-                        text = "Downloading ${otaState.release.tagName} (${(otaState.progress * 100).toInt()}%)",
+                        text = stringResource(
+                            R.string.ota_downloading_fmt,
+                            otaState.release.tagName,
+                            (otaState.progress * 100).toInt()
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -311,7 +398,7 @@ private fun OtaStatusSurface(
 
                 is OtaUpdateState.ReadyToInstall -> {
                     Text(
-                        text = "Ready to install ${otaState.release.tagName}",
+                        text = stringResource(R.string.ota_ready_to_install_fmt, otaState.release.tagName),
                         style = MaterialTheme.typography.titleMedium,
                         color = semanticColors.connected
                     )
@@ -327,7 +414,7 @@ private fun OtaStatusSurface(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Install APK Now")
+                        Text(stringResource(R.string.ota_install_now), maxLines = 1)
                     }
                 }
 
@@ -338,7 +425,7 @@ private fun OtaStatusSurface(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.ErrorOutline,
-                            contentDescription = "Update error",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.error
                         )
                         Text(

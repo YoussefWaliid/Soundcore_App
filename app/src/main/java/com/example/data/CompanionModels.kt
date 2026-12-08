@@ -16,6 +16,18 @@ enum class ShortcutAction(val displayName: String, val description: String) {
     LOG_ONLY("Log Event Only", "Records media button presses for diagnostics")
 }
 
+enum class AppThemeMode {
+    SYSTEM,
+    LIGHT,
+    DARK
+}
+
+enum class AppLanguage(val languageTag: String) {
+    SYSTEM(""),
+    ENGLISH("en"),
+    ARABIC("ar")
+}
+
 data class CompanionSettings(
     val eqEnabled: Boolean = true,
     val eqPreset: EqPreset = EqPreset.BASS_BOOST,
@@ -24,10 +36,12 @@ data class CompanionSettings(
     val backgroundServiceEnabled: Boolean = false,
     val shortcutAction: ShortcutAction = ShortcutAction.TOGGLE_FLASHLIGHT,
     val targetAppPackage: String = "",
-    val targetAppLabel: String = "None selected",
+    val targetAppLabel: String = "",
     val githubOwner: String = Constants.DEFAULT_GITHUB_OWNER,
     val githubRepo: String = Constants.DEFAULT_GITHUB_REPO,
-    val preferredDeviceAddress: String = ""
+    val preferredDeviceAddress: String = "",
+    val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM
 )
 
 enum class ConnectionStatus {

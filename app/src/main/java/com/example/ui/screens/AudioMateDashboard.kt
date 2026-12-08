@@ -67,16 +67,19 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.audio.EqualizerEngineStatus
 import com.example.data.BluetoothDeviceState
 import com.example.data.CompanionSettings
 import com.example.data.ConnectionStatus
 import com.example.data.EqPreset
 import com.example.data.PairedAudioDevice
+import com.example.data.ShortcutAction
 import com.example.ui.theme.LocalAudioMateColors
 
 @Composable
@@ -124,7 +127,7 @@ fun AudioMateDashboard(
                 isFindEarbudsRinging = isFindEarbudsRinging,
                 isShortcutServiceEnabled = settings.backgroundServiceEnabled,
                 isServiceRunning = isServiceRunning,
-                shortcutLabel = settings.shortcutAction.displayName,
+                shortcutAction = settings.shortcutAction,
                 onToggleFindEarbuds = onToggleFindEarbuds,
                 onToggleBackgroundService = onToggleBackgroundService,
                 onOpenShortcutSheet = onOpenShortcutSheet
@@ -171,17 +174,17 @@ private fun PermissionCard(onGrantClick: () -> Unit) {
         ) {
             Icon(
                 imageVector = Icons.Filled.Bluetooth,
-                contentDescription = "Bluetooth permission",
+                contentDescription = stringResource(R.string.perm_bt_title),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Bluetooth Access Needed",
+                    text = stringResource(R.string.perm_bt_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    text = "Allow Bluetooth Connect to read device names and Left/Right/Case battery.",
+                    text = stringResource(R.string.perm_bt_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                 )
@@ -190,7 +193,7 @@ private fun PermissionCard(onGrantClick: () -> Unit) {
                 onClick = onGrantClick,
                 modifier = Modifier.testTag("grant_bluetooth_permission_button")
             ) {
-                Text("Allow")
+                Text(stringResource(R.string.action_allow))
             }
         }
     }
@@ -229,22 +232,22 @@ private fun HeroDeviceCard(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Headphones,
-                        contentDescription = "No audio device connected",
+                        contentDescription = stringResource(R.string.no_device_connected),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(28.dp)
                     )
                 }
                 Text(
                     text = if (bluetoothState.isBluetoothEnabled) {
-                        "No Audio Device Connected"
+                        stringResource(R.string.no_device_connected)
                     } else {
-                        "Bluetooth Is Turned Off"
+                        stringResource(R.string.bluetooth_is_off)
                     },
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Connect any Bluetooth earbuds, headphones, or speaker to view live battery and audio stats.",
+                    text = stringResource(R.string.no_device_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -259,7 +262,7 @@ private fun HeroDeviceCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Open Bluetooth Settings")
+                    Text(stringResource(R.string.open_bluetooth_settings))
                 }
             }
         } else {
@@ -294,12 +297,12 @@ private fun HeroDeviceCard(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Filled.BluetoothConnected,
-                                        contentDescription = "Connected",
+                                        contentDescription = stringResource(R.string.status_connected),
                                         tint = semanticColors.connected,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Text(
-                                        text = "Connected",
+                                        text = stringResource(R.string.status_connected),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = semanticColors.connected
                                     )
@@ -318,7 +321,7 @@ private fun HeroDeviceCard(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Filled.BatteryChargingFull,
-                                            contentDescription = "Overall Battery",
+                                            contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                             modifier = Modifier.size(14.dp)
                                         )
@@ -355,7 +358,7 @@ private fun HeroDeviceCard(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.SwapHoriz,
-                                contentDescription = "Switch preferred Bluetooth device",
+                                contentDescription = stringResource(R.string.switch_device_cd),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -368,19 +371,19 @@ private fun HeroDeviceCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     BatteryPill(
-                        label = "Left",
-                        level = battery.leftLevel ?: if (!battery.hasUntetheredStats) null else null,
+                        label = stringResource(R.string.battery_left),
+                        level = battery.leftLevel,
                         isCharging = battery.isLeftCharging,
                         modifier = Modifier.weight(1f)
                     )
                     BatteryPill(
-                        label = "Case",
+                        label = stringResource(R.string.battery_case),
                         level = battery.caseLevel,
                         isCharging = battery.isCaseCharging,
                         modifier = Modifier.weight(1f)
                     )
                     BatteryPill(
-                        label = "Right",
+                        label = stringResource(R.string.battery_right),
                         level = battery.rightLevel,
                         isCharging = battery.isRightCharging,
                         modifier = Modifier.weight(1f)
@@ -393,12 +396,14 @@ private fun HeroDeviceCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (battery.hasUntetheredStats) {
-                            "Source: ${battery.source}"
-                        } else if (battery.overallLevel != null) {
-                            "Single-unit battery: ${battery.overallLevel}% (${battery.source})"
-                        } else {
-                            "Battery level not reported by this device"
+                        text = when {
+                            battery.hasUntetheredStats -> stringResource(R.string.battery_source_fmt, battery.source)
+                            battery.overallLevel != null -> stringResource(
+                                R.string.battery_single_unit_fmt,
+                                battery.overallLevel,
+                                battery.source
+                            )
+                            else -> stringResource(R.string.battery_not_reported)
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -408,7 +413,7 @@ private fun HeroDeviceCard(
                         onClick = onOpenBluetoothSettings,
                         modifier = Modifier.testTag("bluetooth_settings_button")
                     ) {
-                        Text("BT Settings")
+                        Text(stringResource(R.string.bt_settings_short), maxLines = 1)
                     }
                 }
             }
@@ -473,7 +478,7 @@ private fun BatteryPill(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = level?.let { "$it%" } ?: "N/A",
+                        text = level?.let { "$it%" } ?: stringResource(R.string.battery_na),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = if (level != null) MaterialTheme.colorScheme.onSurface
                         else MaterialTheme.colorScheme.onSurfaceVariant
@@ -481,7 +486,7 @@ private fun BatteryPill(
                     if (isCharging) {
                         Icon(
                             imageVector = Icons.Filled.Bolt,
-                            contentDescription = "$label charging",
+                            contentDescription = null,
                             tint = semanticColors.connected,
                             modifier = Modifier.size(12.dp)
                         )
@@ -502,7 +507,7 @@ private fun QuickActionsRow(
     isFindEarbudsRinging: Boolean,
     isShortcutServiceEnabled: Boolean,
     isServiceRunning: Boolean,
-    shortcutLabel: String,
+    shortcutAction: ShortcutAction,
     onToggleFindEarbuds: () -> Unit,
     onToggleBackgroundService: (Boolean) -> Unit,
     onOpenShortcutSheet: () -> Unit
@@ -518,11 +523,16 @@ private fun QuickActionsRow(
         label = "pulse_scale"
     )
 
+    val actionLabel = when (shortcutAction) {
+        ShortcutAction.TOGGLE_FLASHLIGHT -> stringResource(R.string.shortcut_flashlight_title)
+        ShortcutAction.LAUNCH_APP -> stringResource(R.string.shortcut_launch_app_title)
+        ShortcutAction.LOG_ONLY -> stringResource(R.string.shortcut_log_only_title)
+    }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Card 1: Find Earbuds
         Card(
             modifier = Modifier
                 .weight(1f)
@@ -559,7 +569,7 @@ private fun QuickActionsRow(
                         } else {
                             Icons.AutoMirrored.Filled.VolumeUp
                         },
-                        contentDescription = "Find Earbuds",
+                        contentDescription = stringResource(R.string.find_earbuds),
                         tint = if (isFindEarbudsRinging) {
                             MaterialTheme.colorScheme.error
                         } else {
@@ -570,12 +580,22 @@ private fun QuickActionsRow(
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = if (isFindEarbudsRinging) "Stop Ringing" else "Find Earbuds",
+                        text = if (isFindEarbudsRinging) {
+                            stringResource(R.string.stop_ringing)
+                        } else {
+                            stringResource(R.string.find_earbuds)
+                        },
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = if (isFindEarbudsRinging) "Playing chime..." else "Tap to locate",
+                        text = if (isFindEarbudsRinging) {
+                            stringResource(R.string.playing_chime)
+                        } else {
+                            stringResource(R.string.tap_to_locate)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -585,7 +605,6 @@ private fun QuickActionsRow(
             }
         }
 
-        // Card 2: Media Shortcut
         Card(
             modifier = Modifier
                 .weight(1f)
@@ -616,7 +635,7 @@ private fun QuickActionsRow(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.TouchApp,
-                            contentDescription = "Media Shortcut",
+                            contentDescription = stringResource(R.string.media_shortcut),
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(20.dp)
                         )
@@ -634,7 +653,7 @@ private fun QuickActionsRow(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = "Media Shortcut",
+                            text = stringResource(R.string.media_shortcut),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -643,13 +662,13 @@ private fun QuickActionsRow(
                         )
                         Icon(
                             imageVector = Icons.Filled.Tune,
-                            contentDescription = "Configure shortcut",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp)
                         )
                     }
                     Text(
-                        text = if (isServiceRunning) shortcutLabel else "Tap to configure",
+                        text = if (isServiceRunning) actionLabel else stringResource(R.string.tap_to_configure),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -692,20 +711,20 @@ private fun CompactEqualizerCard(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Equalizer,
-                        contentDescription = "Equalizer",
+                        contentDescription = stringResource(R.string.equalizer_title),
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Column {
                         Text(
-                            text = "Equalizer",
+                            text = stringResource(R.string.equalizer_title),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = if (settings.eqEnabled) {
-                                "${settings.eqPreset.displayName} · System-wide"
+                                stringResource(R.string.eq_active_fmt, presetLabel(settings.eqPreset))
                             } else {
-                                "Bypassed"
+                                stringResource(R.string.eq_bypassed)
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -729,7 +748,7 @@ private fun CompactEqualizerCard(
                     FilterChip(
                         selected = settings.eqPreset == preset,
                         onClick = { onSelectPreset(preset) },
-                        label = { Text(preset.displayName) },
+                        label = { Text(presetLabel(preset)) },
                         modifier = Modifier.testTag("eq_preset_${preset.name.lowercase()}")
                     )
                 }
@@ -780,7 +799,7 @@ private fun CompactEqualizerCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Bass Boost",
+                        text = stringResource(R.string.bass_boost),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -800,6 +819,17 @@ private fun CompactEqualizerCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun presetLabel(preset: EqPreset): String {
+    return when (preset) {
+        EqPreset.FLAT -> stringResource(R.string.preset_flat)
+        EqPreset.BASS_BOOST -> stringResource(R.string.preset_bass)
+        EqPreset.PODCAST -> stringResource(R.string.preset_vocal)
+        EqPreset.TREBLE_BOOST -> stringResource(R.string.preset_treble)
+        EqPreset.CUSTOM -> stringResource(R.string.preset_custom)
     }
 }
 
@@ -846,7 +876,7 @@ private fun DeviceSwitcherDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Select Active Device") },
+        title = { Text(stringResource(R.string.select_active_device)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 devices.forEach { device ->
@@ -873,13 +903,13 @@ private fun DeviceSwitcherDialog(
                         }
                         if (device.isConnected) {
                             Text(
-                                text = "Connected",
+                                text = stringResource(R.string.status_connected),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = LocalAudioMateColors.current.connected
                             )
                         } else if (device.address == selectedAddress) {
                             Text(
-                                text = "Preferred",
+                                text = stringResource(R.string.status_preferred),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -890,7 +920,7 @@ private fun DeviceSwitcherDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
         }
     )

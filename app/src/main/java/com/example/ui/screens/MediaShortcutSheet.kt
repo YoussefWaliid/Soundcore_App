@@ -40,8 +40,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.CompanionSettings
 import com.example.data.LaunchableAppInfo
 import com.example.data.MediaEventLog
@@ -76,14 +78,14 @@ fun MediaShortcutSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Media Button Shortcut",
+                        text = stringResource(R.string.shortcut_sheet_title),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Intercept earbud media clicks in background",
+                        text = stringResource(R.string.shortcut_sheet_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -97,6 +99,14 @@ fun MediaShortcutSheet(
             HorizontalDivider()
 
             ShortcutAction.entries.forEach { action ->
+                val (title, desc) = when (action) {
+                    ShortcutAction.TOGGLE_FLASHLIGHT ->
+                        stringResource(R.string.shortcut_flashlight_title) to stringResource(R.string.shortcut_flashlight_desc)
+                    ShortcutAction.LAUNCH_APP ->
+                        stringResource(R.string.shortcut_launch_app_title) to stringResource(R.string.shortcut_launch_app_desc)
+                    ShortcutAction.LOG_ONLY ->
+                        stringResource(R.string.shortcut_log_only_title) to stringResource(R.string.shortcut_log_only_desc)
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -112,12 +122,12 @@ fun MediaShortcutSheet(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = action.displayName,
+                            text = title,
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = action.description,
+                            text = desc,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -125,7 +135,7 @@ fun MediaShortcutSheet(
                     if (action == ShortcutAction.TOGGLE_FLASHLIGHT) {
                         Icon(
                             imageVector = if (isTorchOn) Icons.Filled.FlashlightOn else Icons.Filled.FlashlightOff,
-                            contentDescription = "Torch state",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -141,12 +151,12 @@ fun MediaShortcutSheet(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Target App",
+                            text = stringResource(R.string.target_app_label),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = settings.targetAppLabel,
+                            text = settings.targetAppLabel.ifBlank { stringResource(R.string.none_selected) },
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
@@ -163,7 +173,7 @@ fun MediaShortcutSheet(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Choose App")
+                        Text(stringResource(R.string.choose_app), maxLines = 1)
                     }
                 }
             }
@@ -180,7 +190,7 @@ fun MediaShortcutSheet(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Simulate Media Button Press")
+                Text(stringResource(R.string.simulate_media_press), maxLines = 1)
             }
 
             if (mediaLogs.isNotEmpty()) {
@@ -190,14 +200,14 @@ fun MediaShortcutSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Recent Events",
+                        text = stringResource(R.string.recent_events),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     IconButton(onClick = onClearLogs) {
                         Icon(
                             imageVector = Icons.Filled.DeleteSweep,
-                            contentDescription = "Clear logs",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -250,13 +260,13 @@ private fun AppPickerModalDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Select Target App") },
+        title = { Text(stringResource(R.string.select_target_app)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text("Search apps") },
+                    label = { Text(stringResource(R.string.search_apps)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -290,7 +300,7 @@ private fun AppPickerModalDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
         }
     )

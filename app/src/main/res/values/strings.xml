@@ -5,4 +5,99 @@
     <string name="service_notification_title">AudioMate Active</string>
     <string name="service_notification_text">System-wide EQ and media button shortcuts ready</string>
     <string name="service_action_stop">Stop Service</string>
+
+    <!-- Top bar & general -->
+    <string name="cd_about_updates">About and OTA Updates</string>
+    <string name="cd_toggle_theme">Toggle Light or Dark Theme</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_close">Close</string>
+
+    <!-- Permission banner -->
+    <string name="perm_bt_title">Bluetooth Access Needed</string>
+    <string name="perm_bt_desc">Allow Bluetooth Connect to read device names and Left/Right/Case battery.</string>
+
+    <!-- Hero Device Card -->
+    <string name="no_device_connected">No Audio Device Connected</string>
+    <string name="bluetooth_is_off">Bluetooth Is Turned Off</string>
+    <string name="no_device_desc">Connect any Bluetooth earbuds, headphones, or speaker to view live battery and audio stats.</string>
+    <string name="open_bluetooth_settings">Open Bluetooth Settings</string>
+    <string name="bt_settings_short">BT Settings</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_preferred">Preferred</string>
+    <string name="select_active_device">Select Active Device</string>
+    <string name="switch_device_cd">Switch preferred Bluetooth device</string>
+
+    <!-- Battery Pills -->
+    <string name="battery_left">Left</string>
+    <string name="battery_case">Case</string>
+    <string name="battery_right">Right</string>
+    <string name="battery_na">N/A</string>
+    <string name="battery_source_fmt">Source: %1$s</string>
+    <string name="battery_single_unit_fmt">Single-unit battery: %1$d%% (%2$s)</string>
+    <string name="battery_not_reported">Battery level not reported by this device</string>
+
+    <!-- Quick Actions -->
+    <string name="find_earbuds">Find Earbuds</string>
+    <string name="stop_ringing">Stop Ringing</string>
+    <string name="playing_chime">Playing chime…</string>
+    <string name="tap_to_locate">Tap to locate</string>
+    <string name="media_shortcut">Media Shortcut</string>
+    <string name="tap_to_configure">Tap to configure</string>
+
+    <!-- Equalizer -->
+    <string name="equalizer_title">Equalizer</string>
+    <string name="eq_active_fmt">%1$s · System-wide</string>
+    <string name="eq_bypassed">Bypassed</string>
+    <string name="bass_boost">Bass Boost</string>
+    <string name="preset_flat">Flat</string>
+    <string name="preset_bass">Bass</string>
+    <string name="preset_vocal">Vocal</string>
+    <string name="preset_treble">Treble</string>
+    <string name="preset_custom">Custom</string>
+
+    <!-- Shortcut Sheet -->
+    <string name="shortcut_sheet_title">Media Button Shortcut</string>
+    <string name="shortcut_sheet_subtitle">Intercept earbud media clicks in background</string>
+    <string name="shortcut_flashlight_title">Toggle Flashlight</string>
+    <string name="shortcut_flashlight_desc">Turns the camera LED torch on or off</string>
+    <string name="shortcut_launch_app_title">Launch App</string>
+    <string name="shortcut_launch_app_desc">Opens your chosen companion or music app</string>
+    <string name="shortcut_log_only_title">Log Event Only</string>
+    <string name="shortcut_log_only_desc">Records media button presses for diagnostics</string>
+    <string name="target_app_label">Target App</string>
+    <string name="none_selected">None selected</string>
+    <string name="choose_app">Choose App</string>
+    <string name="select_target_app">Select Target App</string>
+    <string name="search_apps">Search apps</string>
+    <string name="simulate_media_press">Simulate Media Button Press</string>
+    <string name="recent_events">Recent Events</string>
+
+    <!-- About, Appearance, Language & OTA Updates -->
+    <string name="app_subtitle_fmt">Version %1$s (Build %2$d) · Multi-Device Bluetooth Companion</string>
+    <string name="appearance_language">Appearance &amp; Language</string>
+    <string name="theme_label">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language_label">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_english">English</string>
+    <string name="lang_arabic">العربية</string>
+
+    <string name="github_ota_title">GitHub Releases OTA</string>
+    <string name="github_owner_label">Owner</string>
+    <string name="github_repo_label">Repository</string>
+    <string name="action_save">Save</string>
+    <string name="action_check_now">Check</string>
+    <string name="ota_idle">Checks automatically on app open. Tap Check to refresh now.</string>
+    <string name="ota_checking">Checking GitHub Releases…</string>
+    <string name="ota_up_to_date">You are up to date</string>
+    <string name="ota_installed_fmt">Installed v%1$s</string>
+    <string name="ota_latest_suffix_fmt"> · Latest %1$s</string>
+    <string name="ota_update_available_fmt">Update Available: %1$s</string>
+    <string name="ota_download_install">Download &amp; Install Update</string>
+    <string name="ota_no_apk">No .apk Asset Attached</string>
+    <string name="ota_downloading_fmt">Downloading %1$s (%2$d%%)</string>
+    <string name="ota_ready_to_install_fmt">Ready to install %1$s</string>
+    <string name="ota_install_now">Install APK Now</string>
 </resources>

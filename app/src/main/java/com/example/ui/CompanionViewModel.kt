@@ -7,6 +7,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.SoundcoreCompanionApp
 import com.example.audio.EqualizerEngineStatus
+import com.example.data.AppLanguage
+import com.example.data.AppThemeMode
 import com.example.data.BluetoothDeviceState
 import com.example.data.CompanionSettings
 import com.example.data.EqPreset
@@ -61,10 +63,9 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
     val installedApps: StateFlow<List<LaunchableAppInfo>> = _installedApps.asStateFlow()
 
     private val _pendingInstallFile = MutableStateFlow<File?>(null)
-    val pendingInstallFile: StateFlow<File?> = _pendingInstallFile.asStateFlow()
 
     private var downloadJob: Job? = null
-    private var hasPerformedLaunchCheck = false
+    private var updateCheckJob: Job? = null
 
     init {
         bluetoothMonitor.startMonitoring()
@@ -83,10 +84,6 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
             if (initial.backgroundServiceEnabled && !CompanionAudioService.isRunning.value) {
                 startCompanionService()
             }
-            if (!hasPerformedLaunchCheck) {
-                hasPerformedLaunchCheck = true
-                checkForUpdates()
-            }
         }
         loadInstalledApps()
     }
@@ -103,10 +100,6 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun toggleFindEarbuds() {
         findEarbudsController.toggle()
-    }
-
-    fun stopFindEarbuds() {
-        findEarbudsController.stop()
     }
 
     fun setEqEnabled(enabled: Boolean) {
@@ -187,24 +180,66 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun saveGithubRepository(owner: String, repo: String) {
+    fun setThemeMode(mode: AppThemeMode) {
         viewModelScope.launch {
-            prefsRepo.setGithubRepository(owner, repo)
-            checkForUpdates(ownerOverride = owner, repoOverride = repo)
+            prefsRepo.setThemeMode(mode)
+        }
+    }
+
+    fun setAppLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            prefsRepo.setAppLanguage(language)
+        }
+    }
+
+    fun saveGithubRepository(owner: String, repo: String) {
+        val cleanOwner = owner.trim()
+        val cleanRepo = repo.trim()
+        viewModelScope.launch {
+            prefsRepo.setGithubRepository(cleanOwner, cleanRepo)
+            checkForUpdates(ownerOverride = cleanOwner, repoOverride = cleanRepo)
+        }
+    }
+
+    /**
+     * Called automatically whenever the app enters the foreground (ON_START),
+     * ensuring the latest DataStore owner/repo is read cleanly every time the app opens.
+     */
+    fun checkForUpdatesOnOpen() {
+        val currentState = _otaState.value
+        if (currentState is OtaUpdateState.Checking || currentState is OtaUpdateState.Downloading) {
+            return
+        }
+        updateCheckJob?.cancel()
+        updateCheckJob = viewModelScope.launch {
+            val latestSettings = prefsRepo.settingsFlow.first()
+            _otaState.value = OtaUpdateState.Checking
+            _otaState.value = apkUpdaterManager.checkLatestRelease(
+                latestSettings.githubOwner,
+                latestSettings.githubRepo
+            )
         }
     }
 
     fun checkForUpdates(ownerOverride: String? = null, repoOverride: String? = null) {
-        val current = settings.value
-        val owner = ownerOverride ?: current.githubOwner
-        val repo = repoOverride ?: current.githubRepo
-        viewModelScope.launch {
+        updateCheckJob?.cancel()
+        updateCheckJob = viewModelScope.launch {
+            val current = prefsRepo.settingsFlow.first()
+            val owner = ownerOverride?.trim()?.takeIf { it.isNotBlank() } ?: current.githubOwner
+            val repo = repoOverride?.trim()?.takeIf { it.isNotBlank() } ?: current.githubRepo
+            if (ownerOverride != null || repoOverride != null) {
+                prefsRepo.setGithubRepository(owner, repo)
+            }
             _otaState.value = OtaUpdateState.Checking
             _otaState.value = apkUpdaterManager.checkLatestRelease(owner, repo)
         }
     }
 
-    fun downloadAndInstallUpdate(release: ReleaseInfo, onRequestInstallPermission: (Intent) -> Unit, onLaunchInstaller: (Intent) -> Unit) {
+    fun downloadAndInstallUpdate(
+        release: ReleaseInfo,
+        onRequestInstallPermission: (Intent) -> Unit,
+        onLaunchInstaller: (Intent) -> Unit
+    ) {
         downloadJob?.cancel()
         downloadJob = viewModelScope.launch {
             apkUpdaterManager.downloadApk(release).collect { event ->
