@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "SoundcoreP2iCompanion"
+rootProject.name = "AudioMate"
 
 include(":app")

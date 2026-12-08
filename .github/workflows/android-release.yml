@@ -40,7 +40,7 @@ jobs:
             echo "KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}" >> "$GITHUB_ENV"
           else
             KEYSTORE_FILE="${{ github.workspace }}/ci-release-key.jks"
-            PASS="soundcorep2i"
+            PASS="audiomateci"
             keytool -genkeypair \
               -v \
               -keystore "$KEYSTORE_FILE" \
@@ -50,7 +50,7 @@ jobs:
               -validity 10000 \
               -storepass "$PASS" \
               -keypass "$PASS" \
-              -dname "CN=Soundcore P2i Companion, OU=CI, O=SoundcoreCompanion, L=Local, ST=NA, C=US"
+              -dname "CN=AudioMate, OU=CI, O=AudioMate, L=Local, ST=NA, C=US"
             echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
@@ -80,14 +80,14 @@ jobs:
       - name: Rename Release APK Artifact
         run: |
           cp app/build/outputs/apk/release/app-release.apk \
-             "app/build/outputs/apk/release/soundcore-p2i-companion-${{ steps.version.outputs.tag }}.apk"
+             "app/build/outputs/apk/release/audiomate-${{ steps.version.outputs.tag }}.apk"
 
       - name: Create GitHub Release & Attach APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
-          name: "Soundcore P2i Companion ${{ steps.version.outputs.tag }}"
+          name: "AudioMate ${{ steps.version.outputs.tag }}"
           generate_release_notes: true
           files: |
             app/build/outputs/apk/release/app-release.apk
-            app/build/outputs/apk/release/soundcore-p2i-companion-${{ steps.version.outputs.tag }}.apk
+            app/build/outputs/apk/release/audiomate-${{ steps.version.outputs.tag }}.apk

@@ -1,36 +1,34 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.InstallMobile
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,20 +44,20 @@ import com.example.BuildConfig
 import com.example.data.CompanionSettings
 import com.example.ota.OtaUpdateState
 import com.example.ota.ReleaseInfo
-import com.example.ui.theme.LocalStudioColors
+import com.example.ui.theme.LocalAudioMateColors
 import java.io.File
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutUpdatesScreen(
+fun AboutUpdatesSheet(
     settings: CompanionSettings,
     otaState: OtaUpdateState,
+    onDismiss: () -> Unit,
     onSaveRepository: (String, String) -> Unit,
     onCheckForUpdates: () -> Unit,
     onDownloadAndInstall: (ReleaseInfo) -> Unit,
-    onInstallDownloadedApk: (File) -> Unit,
-    modifier: Modifier = Modifier
+    onInstallDownloadedApk: (File) -> Unit
 ) {
-    val studioColors = LocalStudioColors.current
     var ownerInput by remember { mutableStateOf(settings.githubOwner) }
     var repoInput by remember { mutableStateOf(settings.githubRepo) }
 
@@ -68,126 +66,96 @@ fun AboutUpdatesScreen(
         repoInput = settings.githubRepo
     }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            Card(
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                border = BorderStroke(1.dp, studioColors.cardBorder)
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "AudioMate",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "Version ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) · Multi-Device Bluetooth Companion",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            HorizontalDivider()
+
+            Text(
+                text = "GitHub Releases OTA",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(
+                OutlinedTextField(
+                    value = ownerInput,
+                    onValueChange = { ownerInput = it },
+                    label = { Text("Owner") },
+                    singleLine = true,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        .weight(1f)
+                        .testTag("github_owner_input")
+                )
+                OutlinedTextField(
+                    value = repoInput,
+                    onValueChange = { repoInput = it },
+                    label = { Text("Repository") },
+                    singleLine = true,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("github_repo_input")
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { onSaveRepository(ownerInput, repoInput) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("save_repo_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Info,
-                        contentDescription = "About Soundcore P2i Companion",
-                        tint = studioColors.cyanGlow,
-                        modifier = Modifier.size(32.dp)
+                        imageVector = Icons.Filled.Save,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
                     )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Soundcore P2i Companion",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Version ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = studioColors.cyanGlow
-                        )
-                        Text(
-                            text = "Designed for Anker Soundcore Life P2i",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Save & Check")
                 }
-            }
-        }
-
-        item {
-            Card(
-                shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                border = BorderStroke(1.dp, studioColors.cardBorder)
-            ) {
-                Column(
+                Button(
+                    onClick = onCheckForUpdates,
+                    enabled = otaState !is OtaUpdateState.Checking && otaState !is OtaUpdateState.Downloading,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                        .weight(1f)
+                        .testTag("check_updates_button")
                 ) {
-                    Text(
-                        text = "GITHUB RELEASES OTA SOURCE",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = studioColors.mutedText
+                    Icon(
+                        imageVector = Icons.Filled.Refresh,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
                     )
-                    OutlinedTextField(
-                        value = ownerInput,
-                        onValueChange = { ownerInput = it },
-                        label = { Text("GitHub Owner") },
-                        singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("github_owner_input")
-                    )
-                    OutlinedTextField(
-                        value = repoInput,
-                        onValueChange = { repoInput = it },
-                        label = { Text("Repository Name") },
-                        singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("github_repo_input")
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { onSaveRepository(ownerInput, repoInput) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("save_repo_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Save,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Save & Check")
-                        }
-                        Button(
-                            onClick = onCheckForUpdates,
-                            enabled = otaState !is OtaUpdateState.Checking && otaState !is OtaUpdateState.Downloading,
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("check_updates_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Refresh,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Check Now")
-                        }
-                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Check Now")
                 }
             }
-        }
 
-        item {
-            OtaStatusCard(
+            OtaStatusSurface(
                 otaState = otaState,
                 onDownloadAndInstall = onDownloadAndInstall,
                 onInstallDownloadedApk = onInstallDownloadedApk
@@ -197,34 +165,28 @@ fun AboutUpdatesScreen(
 }
 
 @Composable
-private fun OtaStatusCard(
+private fun OtaStatusSurface(
     otaState: OtaUpdateState,
     onDownloadAndInstall: (ReleaseInfo) -> Unit,
     onInstallDownloadedApk: (File) -> Unit
 ) {
-    val studioColors = LocalStudioColors.current
+    val semanticColors = LocalAudioMateColors.current
 
-    Card(
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        border = BorderStroke(1.dp, studioColors.cardBorder)
+        color = MaterialTheme.colorScheme.surfaceVariant
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = "UPDATE STATUS",
-                style = MaterialTheme.typography.labelMedium,
-                color = studioColors.mutedText
-            )
-
             when (otaState) {
                 is OtaUpdateState.Idle -> {
                     Text(
-                        text = "Tap Check Now to query GitHub Releases for a newer APK build.",
+                        text = "Tap Check Now to check GitHub Releases for a newer APK.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -233,9 +195,9 @@ private fun OtaStatusCard(
                 is OtaUpdateState.Checking -> {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                         Text(
                             text = "Checking GitHub Releases...",
                             style = MaterialTheme.typography.bodyLarge,
@@ -252,17 +214,17 @@ private fun OtaStatusCard(
                         Icon(
                             imageVector = Icons.Filled.CheckCircle,
                             contentDescription = "Up to date",
-                            tint = studioColors.emeraldActive
+                            tint = semanticColors.connected
                         )
                         Column {
                             Text(
-                                text = "You are on the latest version",
+                                text = "You are up to date",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = studioColors.emeraldActive
+                                color = semanticColors.connected
                             )
                             Text(
                                 text = "Installed v${otaState.currentVersion}" +
-                                    (otaState.latestTag?.let { " · Latest release $it" } ?: ""),
+                                    (otaState.latestTag?.let { " · Latest $it" } ?: ""),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -278,14 +240,14 @@ private fun OtaStatusCard(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.NewReleases,
-                            contentDescription = "New release available",
-                            tint = studioColors.cyanGlow
+                            contentDescription = "Update available",
+                            tint = MaterialTheme.colorScheme.primary
                         )
                         Column {
                             Text(
                                 text = "Update Available: ${release.tagName}",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = studioColors.cyanGlow
+                                color = MaterialTheme.colorScheme.primary
                             )
                             val sizeLabel = if (release.apkSizeBytes > 0) {
                                 String.format("%.1f MB", release.apkSizeBytes / (1024f * 1024f))
@@ -300,7 +262,6 @@ private fun OtaStatusCard(
                         }
                     }
 
-                    HorizontalDivider(color = studioColors.cardBorder)
                     Text(
                         text = release.releaseNotes,
                         style = MaterialTheme.typography.bodyMedium,
@@ -331,7 +292,7 @@ private fun OtaStatusCard(
                     Text(
                         text = "Downloading ${otaState.release.tagName} (${(otaState.progress * 100).toInt()}%)",
                         style = MaterialTheme.typography.titleMedium,
-                        color = studioColors.cyanGlow
+                        color = MaterialTheme.colorScheme.primary
                     )
                     LinearProgressIndicator(
                         progress = { otaState.progress },
@@ -350,9 +311,9 @@ private fun OtaStatusCard(
 
                 is OtaUpdateState.ReadyToInstall -> {
                     Text(
-                        text = "Download complete for ${otaState.release.tagName}",
+                        text = "Ready to install ${otaState.release.tagName}",
                         style = MaterialTheme.typography.titleMedium,
-                        color = studioColors.emeraldActive
+                        color = semanticColors.connected
                     )
                     Button(
                         onClick = { onInstallDownloadedApk(otaState.apkFile) },
@@ -377,7 +338,7 @@ private fun OtaStatusCard(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.ErrorOutline,
-                            contentDescription = "Update check error",
+                            contentDescription = "Update error",
                             tint = MaterialTheme.colorScheme.error
                         )
                         Text(

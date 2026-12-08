@@ -135,7 +135,7 @@ class CompanionAudioService : Service() {
     }
 
     private fun setupMediaSession(app: SoundcoreCompanionApp) {
-        val session = MediaSession(this, "SoundcoreP2iMediaInterceptor")
+        val session = MediaSession(this, "AudioMateMediaInterceptor")
         val playbackState = PlaybackState.Builder()
             .setActions(
                 PlaybackState.ACTION_PLAY_PAUSE or

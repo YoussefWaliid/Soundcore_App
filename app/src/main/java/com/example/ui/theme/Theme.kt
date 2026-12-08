@@ -1,77 +1,102 @@
 package com.example.ui.theme
 
+import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 @Immutable
-data class StudioExtendedColors(
-    val cyanGlow: Color = SoundcoreCyan,
-    val cardBorder: Color = StudioBorder,
-    val elevatedSurface: Color = StudioElevated,
-    val emeraldActive: Color = EmeraldActive,
-    val emeraldContainer: Color = EmeraldContainer,
-    val amberWarning: Color = AmberWarning,
-    val mutedText: Color = TextMuted
+data class AudioMateSemanticColors(
+    val connected: Color,
+    val warning: Color
 )
 
-val LocalStudioColors = staticCompositionLocalOf { StudioExtendedColors() }
+val LocalAudioMateColors = staticCompositionLocalOf {
+    AudioMateSemanticColors(
+        connected = StatusConnectedLight,
+        warning = StatusWarningLight
+    )
+}
 
-private val DarkStudioColorScheme = darkColorScheme(
-    primary = SoundcoreBlue,
-    onPrimary = Color.White,
-    primaryContainer = SoundcoreBlueContainer,
-    onPrimaryContainer = SoundcoreCyan,
-    secondary = SoundcoreCyan,
-    onSecondary = StudioObsidian,
-    secondaryContainer = SoundcoreCyanContainer,
-    onSecondaryContainer = TextPrimary,
-    tertiary = EmeraldActive,
-    onTertiary = StudioObsidian,
-    tertiaryContainer = EmeraldContainer,
-    onTertiaryContainer = EmeraldActive,
-    background = StudioObsidian,
-    onBackground = TextPrimary,
-    surface = StudioSlate,
-    onSurface = TextPrimary,
-    surfaceVariant = StudioCard,
-    onSurfaceVariant = TextSecondary,
-    surfaceContainerLowest = StudioObsidian,
-    surfaceContainerLow = StudioSlate,
-    surfaceContainer = StudioCard,
-    surfaceContainerHigh = StudioElevated,
-    outline = StudioBorder,
-    outlineVariant = StudioBorder.copy(alpha = 0.6f),
-    error = CrimsonAlert,
-    onError = Color.White,
-    errorContainer = CrimsonContainer,
-    onErrorContainer = CrimsonAlert
+private val LightColorScheme = lightColorScheme(
+    primary = MateBlueLight,
+    onPrimary = MateOnBlueLight,
+    primaryContainer = MateBlueContainerLight,
+    onPrimaryContainer = MateOnBlueContainerLight,
+    secondary = MateTealLight,
+    secondaryContainer = MateTealContainerLight,
+    background = MateBgLight,
+    onBackground = MateTextPrimaryLight,
+    surface = MateSurfaceLight,
+    onSurface = MateTextPrimaryLight,
+    surfaceVariant = MateSurfaceVariantLight,
+    onSurfaceVariant = MateTextSecondaryLight,
+    surfaceContainerLow = MateSurfaceLight,
+    surfaceContainer = MateSurfaceVariantLight
 )
 
-val StudioShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+private val DarkColorScheme = darkColorScheme(
+    primary = MateBlueDark,
+    onPrimary = MateOnBlueDark,
+    primaryContainer = MateBlueContainerDark,
+    onPrimaryContainer = MateOnBlueContainerDark,
+    secondary = MateTealDark,
+    secondaryContainer = MateTealContainerDark,
+    background = MateBgDark,
+    onBackground = MateTextPrimaryDark,
+    surface = MateSurfaceDark,
+    onSurface = MateTextPrimaryDark,
+    surfaceVariant = MateSurfaceVariantDark,
+    onSurfaceVariant = MateTextSecondaryDark,
+    surfaceContainerLow = MateSurfaceDark,
+    surfaceContainer = MateSurfaceVariantDark
+)
+
+val AudioMateShapes = Shapes(
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp)
 )
 
 @Composable
-fun SoundcoreCompanionTheme(
+fun AudioMateTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val extendedColors = StudioExtendedColors()
-    CompositionLocalProvider(LocalStudioColors provides extendedColors) {
+    val colorScheme = when {
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            val context = LocalContext.current
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        }
+        darkTheme -> DarkColorScheme
+        else -> LightColorScheme
+    }
+
+    val semanticColors = if (darkTheme) {
+        AudioMateSemanticColors(connected = StatusConnectedDark, warning = StatusWarningDark)
+    } else {
+        AudioMateSemanticColors(connected = StatusConnectedLight, warning = StatusWarningLight)
+    }
+
+    CompositionLocalProvider(LocalAudioMateColors provides semanticColors) {
         MaterialTheme(
-            colorScheme = DarkStudioColorScheme,
+            colorScheme = colorScheme,
             typography = StudioTypography,
-            shapes = StudioShapes,
+            shapes = AudioMateShapes,
             content = content
         )
     }

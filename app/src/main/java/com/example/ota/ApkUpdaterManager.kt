@@ -123,7 +123,7 @@ class ApkUpdaterManager(private val context: Context) {
             return@flow
         }
 
-        val safeFileName = (release.apkName ?: "soundcore-p2i-${release.tagName}.apk")
+        val safeFileName = (release.apkName ?: "audiomate-${release.tagName}.apk")
             .replace(Regex("[^a-zA-Z0-9._-]"), "_")
         val destDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
         if (destDir == null) {
@@ -136,7 +136,7 @@ class ApkUpdaterManager(private val context: Context) {
         }
 
         val request = DownloadManager.Request(Uri.parse(url))
-            .setTitle("Soundcore P2i Companion ${release.tagName}")
+            .setTitle("AudioMate ${release.tagName}")
             .setDescription("Downloading OTA update package")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setMimeType("application/vnd.android.package-archive")

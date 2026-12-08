@@ -16,11 +16,11 @@ android {
     applicationId = "com.aistudio.soundcorep2i.kxmpzq"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0.0"
+    versionCode = 2
+    versionName = "1.1.0"
 
     buildConfigField("String", "DEFAULT_GITHUB_OWNER", "\"your-github-username\"")
-    buildConfigField("String", "DEFAULT_GITHUB_REPO", "\"soundcore-p2i-companion\"")
+    buildConfigField("String", "DEFAULT_GITHUB_REPO", "\"audiomate\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

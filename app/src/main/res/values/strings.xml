@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">Soundcore P2i Companion</string>
-    <string name="notification_channel_name">Audio &amp; Media Companion</string>
-    <string name="notification_channel_desc">Keeps the system-wide 5-band Equalizer and Media Button Interceptor active in the background.</string>
-    <string name="service_notification_title">Soundcore P2i Companion Active</string>
+    <string name="app_name">AudioMate</string>
+    <string name="notification_channel_name">AudioMate Companion Service</string>
+    <string name="notification_channel_desc">Keeps the system-wide 5-band Equalizer and Media Button Shortcut active in the background.</string>
+    <string name="service_notification_title">AudioMate Active</string>
     <string name="service_notification_text">System-wide EQ and media button shortcuts ready</string>
     <string name="service_action_stop">Stop Service</string>
 </resources>
