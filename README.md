@@ -12,9 +12,9 @@ A clean, Material You Android companion app for Bluetooth earbuds, headphones, a
 - **System-Wide Equalizer:** Global 5-band Equalizer and Bass Boost (`sessionId = 0`) with `Flat`, `Bass`, `Vocal`, `Treble`, and `Custom` presets.
 - **Find Earbuds:** Emits a high-frequency locator chime through the active Bluetooth media stream while safely backing up and restoring volume.
 - **Media Button Shortcuts:** Optional background service using `MediaSession` to trigger Flashlight toggle, App Launch, or diagnostic event logging.
-- **Material You & Localization:** Dynamic Light/Dark theme switcher plus English and Arabic (RTL) language support.
-- **In-App OTA Updates:** Automatically checks [GitHub Releases](https://github.com/YoussefWaliid/Soundcore_App/releases) on app open and installs updates directly via `DownloadManager` and `FileProvider`.
+- **Fullscreen Settings & Material You:** Dedicated Settings screen with System/Light/Dark themes, Material You Dynamic Color toggle, English and Arabic (RTL) per-app language support, and About links.
+- **Smart In-App OTA Updates:** Silently checks [GitHub Releases](https://github.com/YoussefWaliid/Soundcore_App/releases) on launch, alerts with an update dialog and notification, caches verified APKs (`AudioMate-update.apk`) across install-permission redirects, and updates seamlessly in place.
 
 ## Download & CI/CD
 
-Signed release APKs are built automatically on every push to `main` via [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml) and published under **[Releases](https://github.com/YoussefWaliid/Soundcore_App/releases)**.
+Signed release APKs are built with a persistent release certificate on every push to `main` via [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml) and published under **[Releases](https://github.com/YoussefWaliid/Soundcore_App/releases)**.

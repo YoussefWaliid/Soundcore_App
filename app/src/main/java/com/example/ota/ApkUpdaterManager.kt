@@ -3,12 +3,14 @@ package com.example.ota
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import com.example.BuildConfig
 import com.example.util.Constants
 import com.squareup.moshi.Moshi
@@ -72,6 +74,57 @@ class ApkUpdaterManager(private val context: Context) {
     private val downloadManager: DownloadManager? =
         context.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
 
+    fun getDeterministicUpdateFile(): File? {
+        val destDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return null
+        return File(destDir, Constants.UPDATE_APK_FILE_NAME)
+    }
+
+    /**
+     * Checks whether the deterministic update APK (`AudioMate-update.apk`) already exists,
+     * is non-empty, matches our package name, and represents a valid newer version (matching [targetTag] if provided).
+     */
+    fun findReadyCachedApk(targetTag: String? = null, expectedSizeBytes: Long = 0L): File? {
+        val candidate = getDeterministicUpdateFile() ?: return null
+        if (!candidate.exists() || !candidate.isFile || candidate.length() <= 0L) {
+            return null
+        }
+        if (expectedSizeBytes > 0L && candidate.length() != expectedSizeBytes) {
+            return null
+        }
+
+        val pm = context.packageManager
+        val pkgInfo = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getPackageArchiveInfo(candidate.absolutePath, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageArchiveInfo(candidate.absolutePath, 0)
+            }
+        }.getOrNull() ?: return null
+
+        if (pkgInfo.packageName != context.packageName) {
+            return null
+        }
+
+        val archiveVersionName = pkgInfo.versionName.orEmpty()
+        val archiveVersionCode = PackageInfoCompat.getLongVersionCode(pkgInfo)
+        val isNewerThanInstalled = (archiveVersionName.isNotBlank() &&
+            VersionComparator.isNewerVersion(archiveVersionName, BuildConfig.VERSION_NAME)) ||
+            archiveVersionCode > BuildConfig.VERSION_CODE
+
+        if (!isNewerThanInstalled) {
+            return null
+        }
+
+        if (!targetTag.isNullOrBlank()) {
+            if (archiveVersionName.isBlank() || !VersionComparator.isSameVersion(archiveVersionName, targetTag)) {
+                return null
+            }
+        }
+
+        return candidate
+    }
+
     suspend fun checkLatestRelease(owner: String, repo: String): OtaUpdateState = withContext(Dispatchers.IO) {
         val cleanOwner = owner.trim()
         val cleanRepo = repo.trim()
@@ -103,7 +156,15 @@ class ApkUpdaterManager(private val context: Context) {
             )
 
             if (VersionComparator.isNewerVersion(dto.tagName, BuildConfig.VERSION_NAME)) {
-                OtaUpdateState.UpdateAvailable(releaseInfo)
+                val cachedApk = findReadyCachedApk(
+                    targetTag = releaseInfo.tagName,
+                    expectedSizeBytes = releaseInfo.apkSizeBytes
+                )
+                if (cachedApk != null) {
+                    OtaUpdateState.ReadyToInstall(releaseInfo, cachedApk)
+                } else {
+                    OtaUpdateState.UpdateAvailable(releaseInfo)
+                }
             } else {
                 OtaUpdateState.UpToDate(
                     currentVersion = BuildConfig.VERSION_NAME,
@@ -116,6 +177,16 @@ class ApkUpdaterManager(private val context: Context) {
     }
 
     fun downloadApk(release: ReleaseInfo): Flow<DownloadEvent> = flow {
+        val cachedApk = findReadyCachedApk(
+            targetTag = release.tagName,
+            expectedSizeBytes = release.apkSizeBytes
+        )
+        if (cachedApk != null) {
+            emit(DownloadEvent.Progress(1f, cachedApk.length(), cachedApk.length()))
+            emit(DownloadEvent.Completed(cachedApk))
+            return@flow
+        }
+
         val url = release.apkDownloadUrl
         val dm = downloadManager
         if (url.isNullOrBlank() || dm == null) {
@@ -123,14 +194,11 @@ class ApkUpdaterManager(private val context: Context) {
             return@flow
         }
 
-        val safeFileName = (release.apkName ?: "audiomate-${release.tagName}.apk")
-            .replace(Regex("[^a-zA-Z0-9._-]"), "_")
-        val destDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-        if (destDir == null) {
+        val targetFile = getDeterministicUpdateFile()
+        if (targetFile == null) {
             emit(DownloadEvent.Failed("External app downloads directory unavailable."))
             return@flow
         }
-        val targetFile = File(destDir, safeFileName)
         if (targetFile.exists()) {
             targetFile.delete()
         }
@@ -140,7 +208,11 @@ class ApkUpdaterManager(private val context: Context) {
             .setDescription("Downloading OTA update package")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setMimeType("application/vnd.android.package-archive")
-            .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, safeFileName)
+            .setDestinationInExternalFilesDir(
+                context,
+                Environment.DIRECTORY_DOWNLOADS,
+                Constants.UPDATE_APK_FILE_NAME
+            )
 
         val downloadId = dm.enqueue(request)
 

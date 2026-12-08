@@ -19,8 +19,8 @@ android {
     val ciVersionCode = project.findProperty("appVersionCode")?.toString()?.toIntOrNull()
     val ciVersionName = project.findProperty("appVersionName")?.toString()?.takeIf { it.isNotBlank() }
 
-    versionCode = ciVersionCode ?: 3
-    versionName = ciVersionName ?: "1.2.0"
+    versionCode = ciVersionCode ?: 4
+    versionName = ciVersionName ?: "1.3.0"
 
     buildConfigField("String", "DEFAULT_GITHUB_OWNER", "\"YoussefWaliid\"")
     buildConfigField("String", "DEFAULT_GITHUB_REPO", "\"Soundcore_App\"")
@@ -93,6 +93,7 @@ dependencies {
   // implementation(platform(libs.firebase.bom))
   // implementation(libs.accompanist.permissions)
   implementation(libs.androidx.activity.compose)
+  implementation(libs.androidx.appcompat)
   // implementation(libs.androidx.camera.camera2)
   // implementation(libs.androidx.camera.core)
   // implementation(libs.androidx.camera.lifecycle)

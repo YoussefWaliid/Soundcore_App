@@ -74,14 +74,23 @@
     <string name="recent_events">الأحداث الأخيرة</string>
 
     <!-- About, Appearance, Language & OTA Updates -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_settings">الإعدادات</string>
+    <string name="settings_section_updates">تحديثات التطبيق</string>
+    <string name="settings_section_appearance">المظهر</string>
+    <string name="settings_section_language">اللغة</string>
+    <string name="settings_section_about">حول التطبيق</string>
     <string name="app_subtitle_fmt">الإصدار %1$s (بناء %2$d) · رفيق الصوت للبلوتوث</string>
     <string name="appearance_language">المظهر واللغة</string>
     <string name="theme_label">المظهر</string>
-    <string name="theme_system">النظام</string>
+    <string name="theme_system">النظام الافتراضي</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
-    <string name="language_label">اللغة</string>
-    <string name="lang_system">النظام</string>
+    <string name="dynamic_color_title">الألوان الديناميكية (Material You)</string>
+    <string name="dynamic_color_desc">تكييف ألوان التطبيق مع خلفية جهازك (أندرويد 12+)</string>
+    <string name="language_label">لغة التطبيق</string>
+    <string name="lang_system">النظام الافتراضي</string>
     <string name="lang_english">English</string>
     <string name="lang_arabic">العربية</string>
 
@@ -89,16 +98,32 @@
     <string name="github_owner_label">المالك</string>
     <string name="github_repo_label">المستودع</string>
     <string name="action_save">حفظ</string>
-    <string name="action_check_now">فحص</string>
-    <string name="ota_idle">يتم الفحص تلقائياً عند فتح التطبيق. اضغط فحص للتحديث الآن.</string>
+    <string name="action_check_now">فحص التحديثات</string>
+    <string name="ota_idle">يتم الفحص تلقائياً عند فتح التطبيق. اضغط فحص التحديثات الآن.</string>
     <string name="ota_checking">جاري التحقق من إصدارات GitHub…</string>
     <string name="ota_up_to_date">لديك أحدث إصدار</string>
     <string name="ota_installed_fmt">المثبت v%1$s</string>
     <string name="ota_latest_suffix_fmt"> · الأحدث %1$s</string>
     <string name="ota_update_available_fmt">يتوفر تحديث: %1$s</string>
-    <string name="ota_download_install">تنزيل وتثبيت التحديث</string>
+    <string name="ota_download_install">تنزيل وتثبيت</string>
+    <string name="ota_install_ready_update">تثبيت التحديث الجاهز</string>
+    <string name="ota_cached_ready_desc">تم تنزيل حزمة التحديث والتحقق منها على الجهاز.</string>
     <string name="ota_no_apk">لا يوجد ملف APK مرفق</string>
     <string name="ota_downloading_fmt">جاري التنزيل %1$s (%2$d%%)</string>
     <string name="ota_ready_to_install_fmt">جاهز للتثبيت %1$s</string>
-    <string name="ota_install_now">تثبيت APK الآن</string>
+    <string name="ota_install_now">تثبيت التحديث الجاهز</string>
+
+    <!-- Update Popup & Notification -->
+    <string name="update_dialog_title">يتوفر تحديث جديد</string>
+    <string name="update_dialog_later">لاحقاً</string>
+    <string name="update_dialog_now">تحديث الآن</string>
+    <string name="update_notification_channel_name">تحديثات التطبيق</string>
+    <string name="update_notification_channel_desc">إشعارات عند توفر إصدار جديد من AudioMate على GitHub.</string>
+    <string name="update_notification_title">يتوفر تحديث جديد لـ AudioMate</string>
+    <string name="update_notification_text_fmt">الإصدار %1$s جاهز للتنزيل والتثبيت.</string>
+
+    <!-- About Section -->
+    <string name="about_github_repo_title">مستودع GitHub</string>
+    <string name="about_github_repo_desc">عرض الكود المصدري والإصدارات وسجل التغييرات على GitHub</string>
+    <string name="about_signing_info">يتم تحديث الإصدارات الموقعة بسلاسة فوق التطبيق المثبت.</string>
 </resources>

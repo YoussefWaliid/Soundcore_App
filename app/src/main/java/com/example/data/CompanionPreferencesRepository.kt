@@ -30,6 +30,7 @@ class CompanionPreferencesRepository(private val context: Context) {
         val PREFERRED_DEVICE_MAC = stringPreferencesKey("preferred_device_mac")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
+        val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color_enabled")
     }
 
     private val legacyPlaceholderOwners = setOf("your-github-username")
@@ -83,7 +84,8 @@ class CompanionPreferencesRepository(private val context: Context) {
             githubRepo = resolvedRepo,
             preferredDeviceAddress = prefs[Keys.PREFERRED_DEVICE_MAC] ?: "",
             themeMode = themeMode,
-            appLanguage = appLanguage
+            appLanguage = appLanguage,
+            dynamicColorEnabled = prefs[Keys.DYNAMIC_COLOR] ?: true
         )
     }
 
@@ -151,6 +153,12 @@ class CompanionPreferencesRepository(private val context: Context) {
     suspend fun setAppLanguage(language: AppLanguage) {
         context.dataStore.edit { prefs ->
             prefs[Keys.APP_LANGUAGE] = language.name
+        }
+    }
+
+    suspend fun setDynamicColorEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.DYNAMIC_COLOR] = enabled
         }
     }
 }

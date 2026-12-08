@@ -2,7 +2,9 @@ package com.example.ui
 
 import android.app.Application
 import android.content.Intent
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.SoundcoreCompanionApp
@@ -41,6 +43,7 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
     private val findEarbudsController = app.findEarbudsController
     private val shortcutExecutor = app.shortcutExecutor
     private val apkUpdaterManager = app.apkUpdaterManager
+    private val otaNotificationHelper = app.otaNotificationHelper
 
     val settings: StateFlow<CompanionSettings> = prefsRepo.settingsFlow
         .stateIn(
@@ -59,10 +62,17 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
     private val _otaState = MutableStateFlow<OtaUpdateState>(OtaUpdateState.Idle)
     val otaState: StateFlow<OtaUpdateState> = _otaState.asStateFlow()
 
+    private val _updatePopupRelease = MutableStateFlow<ReleaseInfo?>(null)
+    val updatePopupRelease: StateFlow<ReleaseInfo?> = _updatePopupRelease.asStateFlow()
+
     private val _installedApps = MutableStateFlow<List<LaunchableAppInfo>>(emptyList())
     val installedApps: StateFlow<List<LaunchableAppInfo>> = _installedApps.asStateFlow()
 
     private val _pendingInstallFile = MutableStateFlow<File?>(null)
+    private var awaitingInstallPermission = false
+
+    private val dismissedPopupTags = mutableSetOf<String>()
+    private val notifiedReleaseTags = mutableSetOf<String>()
 
     private var downloadJob: Job? = null
     private var updateCheckJob: Job? = null
@@ -186,10 +196,22 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun setDynamicColorEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsRepo.setDynamicColorEnabled(enabled)
+        }
+    }
+
     fun setAppLanguage(language: AppLanguage) {
         viewModelScope.launch {
             prefsRepo.setAppLanguage(language)
         }
+        val locales = if (language == AppLanguage.SYSTEM) {
+            LocaleListCompat.getEmptyLocaleList()
+        } else {
+            LocaleListCompat.forLanguageTags(language.languageTag)
+        }
+        AppCompatDelegate.setApplicationLocales(locales)
     }
 
     fun saveGithubRepository(owner: String, repo: String) {
@@ -201,27 +223,42 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun dismissUpdatePopup() {
+        _updatePopupRelease.value?.let { dismissedPopupTags.add(it.tagName) }
+        _updatePopupRelease.value = null
+    }
+
+    fun clearUpdatePopup() {
+        _updatePopupRelease.value = null
+    }
+
     /**
-     * Called automatically whenever the app enters the foreground (ON_START),
-     * ensuring the latest DataStore owner/repo is read cleanly every time the app opens.
+     * Silently checks GitHub Releases on launch / foreground entry without overwriting
+     * an active download or an already-staged ReadyToInstall APK state.
      */
     fun checkForUpdatesOnOpen() {
         val currentState = _otaState.value
-        if (currentState is OtaUpdateState.Checking || currentState is OtaUpdateState.Downloading) {
+        if (currentState is OtaUpdateState.Checking ||
+            currentState is OtaUpdateState.Downloading ||
+            currentState is OtaUpdateState.ReadyToInstall
+        ) {
             return
         }
         updateCheckJob?.cancel()
         updateCheckJob = viewModelScope.launch {
             val latestSettings = prefsRepo.settingsFlow.first()
             _otaState.value = OtaUpdateState.Checking
-            _otaState.value = apkUpdaterManager.checkLatestRelease(
+            val result = apkUpdaterManager.checkLatestRelease(
                 latestSettings.githubOwner,
                 latestSettings.githubRepo
             )
+            _otaState.value = result
+            handleNewReleaseDetected(result)
         }
     }
 
     fun checkForUpdates(ownerOverride: String? = null, repoOverride: String? = null) {
+        if (_otaState.value is OtaUpdateState.Downloading) return
         updateCheckJob?.cancel()
         updateCheckJob = viewModelScope.launch {
             val current = prefsRepo.settingsFlow.first()
@@ -231,7 +268,23 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
                 prefsRepo.setGithubRepository(owner, repo)
             }
             _otaState.value = OtaUpdateState.Checking
-            _otaState.value = apkUpdaterManager.checkLatestRelease(owner, repo)
+            val result = apkUpdaterManager.checkLatestRelease(owner, repo)
+            _otaState.value = result
+            handleNewReleaseDetected(result)
+        }
+    }
+
+    private fun handleNewReleaseDetected(state: OtaUpdateState) {
+        val release = when (state) {
+            is OtaUpdateState.UpdateAvailable -> state.release
+            is OtaUpdateState.ReadyToInstall -> state.release
+            else -> return
+        }
+        if (release.tagName !in dismissedPopupTags) {
+            _updatePopupRelease.value = release
+        }
+        if (notifiedReleaseTags.add(release.tagName)) {
+            otaNotificationHelper.showUpdateAvailableNotification(release)
         }
     }
 
@@ -240,6 +293,17 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
         onRequestInstallPermission: (Intent) -> Unit,
         onLaunchInstaller: (Intent) -> Unit
     ) {
+        clearUpdatePopup()
+        val cachedApk = apkUpdaterManager.findReadyCachedApk(
+            targetTag = release.tagName,
+            expectedSizeBytes = release.apkSizeBytes
+        )
+        if (cachedApk != null) {
+            _otaState.value = OtaUpdateState.ReadyToInstall(release, cachedApk)
+            triggerInstall(cachedApk, onRequestInstallPermission, onLaunchInstaller)
+            return
+        }
+
         downloadJob?.cancel()
         downloadJob = viewModelScope.launch {
             apkUpdaterManager.downloadApk(release).collect { event ->
@@ -270,17 +334,26 @@ class CompanionViewModel(application: Application) : AndroidViewModel(applicatio
         onLaunchInstaller: (Intent) -> Unit
     ) {
         if (!apkUpdaterManager.canInstallPackages()) {
+            awaitingInstallPermission = true
             _pendingInstallFile.value = apkFile
             onRequestInstallPermission(apkUpdaterManager.createUnknownSourcesPermissionIntent())
         } else {
+            awaitingInstallPermission = false
             _pendingInstallFile.value = null
             onLaunchInstaller(apkUpdaterManager.createInstallApkIntent(apkFile))
         }
     }
 
     fun resumePendingInstallIfPermitted(onLaunchInstaller: (Intent) -> Unit) {
-        val file = _pendingInstallFile.value ?: return
-        if (apkUpdaterManager.canInstallPackages() && file.exists()) {
+        if (!awaitingInstallPermission) return
+        if (!apkUpdaterManager.canInstallPackages()) return
+
+        val file = _pendingInstallFile.value
+            ?: (_otaState.value as? OtaUpdateState.ReadyToInstall)?.apkFile
+            ?: apkUpdaterManager.findReadyCachedApk()
+
+        if (file != null && file.exists()) {
+            awaitingInstallPermission = false
             _pendingInstallFile.value = null
             onLaunchInstaller(apkUpdaterManager.createInstallApkIntent(file))
         }

@@ -20,6 +20,18 @@ object VersionComparator {
         return false
     }
 
+    fun isSameVersion(versionA: String, versionB: String): Boolean {
+        val partsA = parseNumericParts(versionA)
+        val partsB = parseNumericParts(versionB)
+        val maxLen = maxOf(partsA.size, partsB.size)
+        for (i in 0 until maxLen) {
+            if (partsA.getOrElse(i) { 0 } != partsB.getOrElse(i) { 0 }) {
+                return false
+            }
+        }
+        return true
+    }
+
     private fun parseNumericParts(raw: String): List<Int> {
         val cleaned = raw.trim()
             .removePrefix("v")

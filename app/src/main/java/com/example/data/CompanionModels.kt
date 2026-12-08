@@ -41,7 +41,8 @@ data class CompanionSettings(
     val githubRepo: String = Constants.DEFAULT_GITHUB_REPO,
     val preferredDeviceAddress: String = "",
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
-    val appLanguage: AppLanguage = AppLanguage.SYSTEM
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
+    val dynamicColorEnabled: Boolean = true
 )
 
 enum class ConnectionStatus {

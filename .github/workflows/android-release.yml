@@ -31,36 +31,29 @@ jobs:
       - name: Grant Execute Permission to Gradle Wrapper
         run: chmod +x gradlew
 
-      - name: Prepare Release Signing Keystore
+      - name: Configure Persistent Release Signing Keystore
         run: |
-          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+          if [ -n "${{ secrets.SIGNING_KEY }}" ]; then
+            echo "${{ secrets.SIGNING_KEY }}" | base64 -d > "${{ github.workspace }}/release-signing.jks"
+            echo "KEYSTORE_PATH=${{ github.workspace }}/release-signing.jks" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=${{ secrets.STORE_PASSWORD }}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}" >> "$GITHUB_ENV"
+          elif [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
             echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "${{ github.workspace }}/release-signing.jks"
             echo "KEYSTORE_PATH=${{ github.workspace }}/release-signing.jks" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=${{ secrets.STORE_PASSWORD }}" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}" >> "$GITHUB_ENV"
           else
-            KEYSTORE_FILE="${{ github.workspace }}/ci-release-key.jks"
-            PASS="audiomateci"
-            keytool -genkeypair \
-              -v \
-              -keystore "$KEYSTORE_FILE" \
-              -alias upload \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -storepass "$PASS" \
-              -keypass "$PASS" \
-              -dname "CN=AudioMate, OU=CI, O=AudioMate, L=Local, ST=NA, C=US"
-            echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
-            echo "STORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
-            echo "KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PATH=${{ github.workspace }}/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=audiomateci" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=audiomateci" >> "$GITHUB_ENV"
           fi
 
       - name: Determine Release Version Tag
         id: version
         run: |
-          BASE_VER=$(grep -oE 'versionName = .*' app/build.gradle.kts | head -n1 | sed -E 's/.*"([0-9]+\.[0-9]+\.[0-9]+)".*/\1/' || echo "1.1.0")
-          BASE_VER=${BASE_VER:-1.1.0}
+          BASE_VER=$(grep -oE 'versionName = .*' app/build.gradle.kts | head -n1 | sed -E 's/.*"([0-9]+\.[0-9]+\.[0-9]+)".*/\1/' || echo "1.3.0")
+          BASE_VER=${BASE_VER:-1.3.0}
           if [[ "${{ github.ref_type }}" == "tag" ]]; then
             TAG="${{ github.ref_name }}"
           else
@@ -75,7 +68,7 @@ jobs:
               else
                 IFS='.' read -r MAJOR MINOR PATCH <<< "$CLEAN_LATEST"
                 MAJOR=${MAJOR:-1}
-                MINOR=${MINOR:-1}
+                MINOR=${MINOR:-3}
                 PATCH=${PATCH:-0}
                 NEXT_PATCH=$((PATCH + 1))
                 TAG="v${MAJOR}.${MINOR}.${NEXT_PATCH}"

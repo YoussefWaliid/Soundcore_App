@@ -15,6 +15,8 @@ class ExampleUnitTest {
         assertTrue(VersionComparator.isNewerVersion("v2.0.0", "1.9.9"))
         assertFalse(VersionComparator.isNewerVersion("v1.1.0", "1.1.0"))
         assertFalse(VersionComparator.isNewerVersion("v0.9.5", "1.0.0"))
+        assertTrue(VersionComparator.isSameVersion("v1.3.0", "1.3.0"))
+        assertFalse(VersionComparator.isSameVersion("v1.3.1", "1.3.0"))
     }
 
     @Test
